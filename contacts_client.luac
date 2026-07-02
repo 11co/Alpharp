@@ -1,0 +1,659 @@
+local function decode_hex_literal(hex)
+    return (hex:gsub("%x%x", function(byte)
+        return string.char(tonumber(byte, 16))
+    end))
+end
+
+-- Decompiled by Nexida.cc Decompiler
+-- https://discord.gg/Nexida
+
+local var = {
+    "A",
+    "B",
+    "C",
+    "Ç",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "İ",
+    "J",
+    "K",
+    "L",
+    "M",
+    "N",
+    "O",
+    "Ö",
+    "P",
+    "R",
+    "S",
+    "Ş",
+    "T",
+    "U",
+    "Ü",
+    "V",
+    "Y",
+    "Z",
+    "#",
+}
+local var_1 = {}
+local var_2 = {}
+var_2.id = "aramalar"
+var_2.icon = decode_hex_literal("EF8097")
+var_2.name = "Aramalar"
+local lockClient = {}
+lockClient.id = "kisiler"
+lockClient.icon = decode_hex_literal("EF8087")
+lockClient.name = "Kişiler"
+local tripClient = {}
+tripClient.id = "klavye"
+tripClient.icon = decode_hex_literal("EF808A")
+tripClient.name = "Klavye"
+local var_5 = {}
+local var_6 = {}
+local var_7 = {}
+local var_8 = { "2", "A B C" }
+local var_9 = { "3", "D E F" }
+local var_10 = {}
+local var_11 = { "5", "J K L" }
+local var_12 = { "6", "M N O" }
+local var_13 = {}
+local var_14 = { "8", "T U V" }
+local var_15 = { "9", "W X Y Z" }
+local var_16 = {}
+local var_17 = { "0", "+" }
+local var_18 = { "#", "" }
+for k, v in ipairs(var_6) do
+    local var_20 = {}
+    var_20.main = v[1]
+    var_20.sub = v[2]
+    var_20.row = math.floor((k - 1) / 3)
+    var_20.col = (k - 1) % 3
+    table.insert(var_5, var_20)
+end
+
+local function var_19(arg1)
+    if arg1 then
+    end
+    return "?"
+    end
+
+    if value_2 and value_2 ~= "" then
+        local var = ""
+    end
+    local var = "" .. ""
+    if var == "" then
+    end
+    return var
+end
+
+local function var_20(self)
+    if type(self.recentCalls) ~= "table" then
+        self.recentCalls = {}
+    end
+    if self.contactsInitialized then
+        return
+    end
+    self.contactsTab = "kisiler"
+    self.contactsScroll = 0
+    self.callsScroll = 0
+    self.dialedNumber = ""
+    self.addingContact = false
+    self.isEditing = false
+    self.editOriginalNumber = ""
+    self.viewingContact = nil
+    self.addInputMode = "name"
+    self.newContactName = ""
+    self.newContactNumber = ""
+    self.editboxActive = false
+    self.lastContactsRef = nil
+    self.displayList = {}
+    self.callsFilter = "all"
+    self.cachedCallsFilter = nil
+    self.cachedRecentCallsCount = -1
+    self.cachedFilteredCalls = {}
+    self.contactsInitialized = true
+end
+
+local function sub_1001(arg1, arg2)
+    if type(myPhone.recentCalls) ~= "table" then
+        myPhone.recentCalls = {}
+    end
+    if type(myPhone.contacts) == "table" then
+        for k, v in ipairs(myPhone.contacts) do
+            if tostring(v.contact_number) == tostring(arg1) then
+            end
+        end
+    end
+    local var = getRealTime()
+    local text = string.format("%02d:%02d", var.hour, var.minute)
+    if arg2 == "missed" then
+        local var_1 = "Cevapsız Arama"
+    end
+    tripClient.name = tostring(arg1)
+    tripClient.number = tostring(arg1)
+    tripClient.detail = "Gelen Arama"
+    tripClient.time = text
+    if 20 < #myPhone.recentCalls then
+        table.remove(myPhone.recentCalls, 21)
+    end
+    triggerServerEvent("phone:saveCalls", localPlayer, myPhone.phoneNumber, myPhone.recentCalls)
+end
+
+addCallToHistory = sub_1001
+
+local function sub_1002(self, arg2, arg3)
+    var_20(self)
+    local var_1 = self.screenH
+    local var_2 = self.screenW
+    local lockClient = self.menuFonts
+    dxDrawRectangle(0, 0, var_2, var_1, tocolor(0, 0, 0, 255))
+    if self.addingContact then
+        local tripClient = getMouseRT(arg2, arg3, 10, var, 60, 35)
+        if tripClient then
+            local var_5 = "İptal"
+        end
+        local var_5 = "Yeni Kişi"
+        local var_6 = getMouseRT(arg2, arg3, var_2 - 60, var, 50, 35)
+        local var_7 = tocolor(100, 100, 100, 255)
+        dxDrawText("Bitti", var_2 - 55, var, var_2 - 15, var + 35, var_7, 1, lockClient.sfBold22, "right", "center")
+        dxDrawSmoothRect(var_9, var_10, var_8, var_8, tocolor(44, 44, 46, 255), var_8 / 2)
+        local var_12 = getMouseRT(arg2, arg3, 15, var_11, var_2 - 30, 50)
+        dxDrawSmoothRect(15, var_11, var_2 - 30, 50, tocolor(28, 28, 30, 255), 10)
+        local flag_13 = true
+        local var_14 = self.newContactName
+        if flag_13 then
+            if getTickCount() % 1000 < 500 then
+                local var_15 = var_14 .. "|"
+            end
+        end
+        local var_15 = getMouseRT(arg2, arg3, 15, var_11 + 60, var_2 - 30, 50)
+        dxDrawSmoothRect(15, var_11 + 60, var_2 - 30, 50, tocolor(28, 28, 30, 255), 10)
+        local flag_16 = true
+        local var_17 = self.newContactNumber
+        if flag_16 then
+            if getTickCount() % 1000 < 500 then
+                local var_18 = var_17 .. "|"
+            end
+        end
+        local var_18 = tocolor(255, 255, 255, 255)
+        local var_21 = "left"
+        local var_22 = "center"
+    end
+    if self.viewingContact then
+        local tripClient = getMouseRT(arg2, arg3, 10, var, 80, 35)
+        if tripClient then
+            local var_5 = "Kişiler"
+        end
+        local var_5 = getMouseRT(arg2, arg3, var_2 - 65, var, 50, 35)
+        if var_5 then
+            local var_6 = "Düzenle"
+        end
+        dxDrawSmoothRect(var_7, var + 50, var_6, var_6, tocolor(139, 155, 180, 255), var_6 / 2)
+        local var_10 = getMouseRT(arg2, arg3, 15, var_9, var_8, 60)
+        dxDrawSmoothRect(15, var_9, var_8, 60, tocolor(28, 28, 30, 255), 10)
+        local var_11 = getMouseRT(arg2, arg3, 25 + var_8, var_9, var_8, 60)
+        dxDrawSmoothRect(25 + var_8, var_9, var_8, 60, tocolor(28, 28, 30, 255), 10)
+        dxDrawSmoothRect(15, var_9 + 80, var_2 - 30, 65, tocolor(28, 28, 30, 255), 10)
+        local var_13 = getMouseRT(arg2, arg3, 15, var_12, var_2 - 30, 50)
+        dxDrawSmoothRect(15, var_12, var_2 - 30, 50, tocolor(28, 28, 30, 255), 10)
+        if var_13 then
+            local var_14 = "Kişiyi Sil"
+        end
+        local var_14 = tocolor(255, 69, 58, 255)
+        local var_17 = "center"
+        local var_18 = "center"
+    end
+    if self.contactsTab == "kisiler" then
+        local tripClient = var + 50 + self.contactsScroll
+        if 30 < tripClient then
+            if tripClient < var_1 - 70 then
+                local var_5 = string.gsub((getPlayerName(localPlayer) or "Bilinmeyen"), "_", " ")
+                local var_7 = tostring((self.phoneNumber or "Bilinmiyor"))
+                local var_8 = var_7:gsub("%D", "")
+                if #var_8 == 7 then
+                    local text = string.format("%s %s %s", string.sub(var_8, 1, 3), string.sub(var_8, 4, 5), string.sub(var_8, 6, 7))
+                end
+                dxDrawSmoothRect(15, tripClient, 45, 45, tocolor(139, 155, 180, 255), 22.5)
+            end
+        end
+        if self.lastContactsRef ~= self.contacts then
+            self.lastContactsRef = self.contacts
+            self.displayList = {}
+            for k, v in ipairs(self.contacts) do
+                table.insert(var_6, v)
+            end
+            local function sub_1003(arg1, arg2)
+                if not arg1.contact_name then
+                    local var_1 = ""
+                end
+                if utf8.upper(arg1.contact_name) >= utf8.upper((arg2.contact_name or "")) then
+                end
+                return true
+            end
+            for k, v in ipairs(var_6) do
+                local var_11 = utf8.sub((v.contact_name or "?"), 1, 1):upper()
+                if var_11 ~= var_9 then
+                    table.insert(self.displayList, { type = "header", letter = var_11, yOffset = var_10 })
+                end
+                table.insert(self.displayList, { type = "contact", data = v, yOffset = var_10 })
+            end
+        end
+        for k, v in ipairs(self.displayList) do
+            local var_6 = var_5 + v.yOffset + self.contactsScroll - 15
+            if var + 30 < var_6 + var_7 then
+                if var_6 < var_1 - 70 then
+                    if v.type == "header" then
+                        dxDrawLine(15, var_6 + 34, var_2 - 25, var_6 + 34, tocolor(35, 35, 35, 225), 1)
+                    end
+                    if v.type == "contact" then
+                        local var_9 = getMouseRT(arg2, arg3, 10, var_6, var_2 - 30, 40)
+                        if var_9 then
+                            dxDrawSmoothRect(10, var_6, var_2 - 30, 40, tocolor(28, 28, 30, 255), 10)
+                        end
+                        dxDrawSmoothRect(15, var_6 + 5, 30, 30, tocolor(139, 155, 180, 255), 15)
+                        local var_10 = "center"
+                        dxDrawLine(55, var_6 + 42, var_2 - 25, var_6 + 42, tocolor(35, 35, 35, 185), 1)
+                        local var_15 = tocolor(35, 35, 35, 185)
+                    end
+                end
+            end
+        end
+        dxDrawRectangle(0, 0, var_2, var + 45, tocolor(0, 0, 0, 255))
+        dxDrawRectangle(var_2 - 25, var + 45, 25, var_1, tocolor(0, 0, 0, 255))
+        local var_6 = getMouseRT(arg2, arg3, 15, var, 35, 35)
+        if var_6 then
+            local var_7 = decode_hex_literal("EF8484")
+        end
+        local var_7 = getMouseRT(arg2, arg3, var_2 - 35, var, 35, 35)
+        if var_7 then
+            local var_8 = decode_hex_literal("EF81A7")
+        end
+        local var_9 = tocolor(10, 132, 255, 255)
+    end
+    if self.contactsTab == "aramalar" then
+        local var_8 = #self.recentCalls
+        self.cachedCallsFilter = self.callsFilter
+        self.cachedFilteredCalls = {}
+        if self.recentCalls then
+            for k, v in ipairs(self.recentCalls) do
+                table.insert(self.cachedFilteredCalls, v)
+            end
+        end
+        local var_9 = self.cachedFilteredCalls
+        local var_10 = var_7 + var_5 + 15 + self.callsScroll
+        if #var_9 == 0 then
+            local var_12 = "Son arama bulunmuyor."
+        end
+        for k, v in ipairs(var_9) do
+            local var_12 = var_10 + (k - 1) * 45
+            if var + 30 < var_12 + 45 then
+                if var_12 < var_1 - 70 then
+                    local var_13 = getMouseRT(arg2, arg3, 10, var_12, var_2 - 30, 40)
+                    if var_13 then
+                        dxDrawSmoothRect(10, var_12, var_2 - 15, 40, tocolor(28, 28, 30, 255), 10)
+                    end
+                    local var_14 = (v.name or "Bilinmeyen")
+                    local flag = true
+                    if flag then
+                        local var_15 = var_14:gsub("%D", "")
+                        if #var_15 == 7 then
+                            local text = string.format("%s %s %s", string.sub(var_15, 1, 3), string.sub(var_15, 4, 5), string.sub(var_15, 6, 7))
+                        end
+                    end
+                    local var_15 = var_19(v.name)
+                    dxDrawSmoothRect(15, var_12 + 5, 30, 30, tocolor(139, 155, 180, 255), 15)
+                    if not v.type then
+                        local var_16 = "incoming"
+                    end
+                    if not v.detail then
+                        local var_16 = "Arama"
+                    end
+                    if not v.time then
+                        local var_16 = "--:--"
+                    end
+                    local var_16 = tocolor(255, 255, 255, 255)
+                    local var_17 = decode_hex_literal("E28699")
+                    dxDrawText(var_14, 55, var_12 + 4, var_2, var_12 + 22, var_16, 1, lockClient.sfBold8, "left", "center")
+                    local var_18 = "center"
+                    dxDrawLine(55, var_12 + 44, var_2 - 25, var_12 + 44, tocolor(35, 35, 35, 185), 1)
+                    local var_23 = tocolor(35, 35, 35, 185)
+                end
+            end
+        end
+        dxDrawRectangle(0, 0, var_2, var_7 + var_5 + 10, tocolor(0, 0, 0, 255))
+        dxDrawSmoothRect(var_6, var_7, tripClient, var_5, tocolor(28, 28, 30, 255), 8)
+        local flag = true
+        if flag then
+            dxDrawSmoothRect(var_6 + 2, var_7 + 2, var_12 - 4, var_5 - 4, tocolor(99, 99, 102, 255), 6)
+        end
+        local flag_13 = true
+        if flag_13 then
+            dxDrawSmoothRect(var_6 + var_12 + 2, var_7 + 2, var_12 - 4, var_5 - 4, tocolor(99, 99, 102, 255), 6)
+        end
+    end
+    if self.contactsTab == "klavye" then
+        if 0 < string.len(self.dialedNumber) then
+            local tripClient = getMouseRT(arg2, arg3, 0, 75, var_2, 20)
+            if tripClient then
+                local var_5 = "Numarayı Ekle"
+            end
+        end
+        for k, v in ipairs(var_5) do
+            local var_9 = var_7 + v.col * (tripClient + var_5)
+            local var_10 = var_8 + v.row * (tripClient + var_6)
+            local var_11 = getMouseRT(arg2, arg3, var_9, var_10, tripClient, tripClient)
+            dxDrawSmoothRect(var_9, var_10, tripClient, tripClient, tocolor(35, 35, 37, 255), tripClient / 2)
+        end
+        local var_12 = getMouseRT(arg2, arg3, var_10, var_11, var_9, var_9)
+        dxDrawSmoothRect(var_10, var_11, var_9, var_9, tocolor(60, 180, 90, 255), var_9 / 2)
+        if 0 < string.len(self.dialedNumber) then
+            local var_13 = getMouseRT(arg2, arg3, var_10 + var_9 + 25, var_11 + 12, 35, 35)
+            if var_13 then
+                local var_14 = decode_hex_literal("EF959A")
+            end
+        end
+    end
+    dxDrawSmoothRect(var_6, var_7, var_5, tripClient, tocolor(28, 28, 30, 240), tripClient / 2)
+    local var_8 = tocolor(28, 28, 30, 240)
+    for k, v in ipairs(var_1) do
+        local var_10 = var_6 + (k - 1) * var_9
+        local flag = true
+        local var_11 = tocolor(190, 190, 190, 255)
+        if flag then
+            dxDrawSmoothRect(var_10 + 10, var_7 + 7, var_9 - 20, tripClient - 12, tocolor(45, 45, 48, 255), 15)
+        end
+        dxDrawText(v.icon, var_10, var_7 + 9, var_10 + var_9, var_7 + tripClient - 20, var_11, 1, lockClient.icon, "center", "center")
+        dxDrawText(v.name, var_10, var_7 + 24, var_10 + var_9, var_7 + tripClient, var_11, 1, lockClient.sfBold7, "center", "center")
+    end
+end
+
+renderContactsApp = sub_1002
+
+local function sub_1004(self, arg2, arg3, arg4, arg5)
+    local var_1 = self.screenW
+    if self.addingContact then
+        if getMouseRT(arg4, arg5, 10, var, 60, 35) then
+            self.addingContact = false
+            self.isEditing = false
+            self.editboxActive = false
+            guiSetInputEnabled(false)
+            self.newContactName = ""
+            self.newContactNumber = ""
+        end
+        if getMouseRT(arg4, arg5, var_1 - 60, var, 50, 35) then
+            if 1 < utf8.len(self.newContactName) then
+                if 3 < utf8.len(self.newContactNumber) then
+                    if self.isEditing then
+                        if type(self.contacts) == "table" then
+                            for k, v in ipairs(self.contacts) do
+                                if v.contact_number == self.editOriginalNumber then
+                                    v.contact_name = self.newContactName
+                                    v.contact_number = self.newContactNumber
+                                end
+                            end
+                        end
+                        self.lastContactsRef = nil
+                        triggerServerEvent("phone:editContact", localPlayer, self.phoneNumber, self.editOriginalNumber, self.newContactName, self.newContactNumber)
+                        self:showIslandNotification("success", "Güncellendi", "Kişi bilgileri güncellendi.", 3000)
+                    end
+                    if type(self.contacts) == "table" then
+                        table.insert(self.contacts, { contact_name = self.newContactName, contact_number = self.newContactNumber })
+                    end
+                    self.lastContactsRef = nil
+                    triggerServerEvent("phone:addContact", localPlayer, self.phoneNumber, self.newContactName, self.newContactNumber)
+                    self:showIslandNotification("success", "Kişi Kaydedildi", self.newContactName .. " eklendi!", 3000)
+                    self.addingContact = false
+                    self.isEditing = false
+                    self.editboxActive = false
+                    guiSetInputEnabled(false)
+                    self.newContactName = ""
+                    self.newContactNumber = ""
+                end
+            end
+            self:showIslandNotification("error", "Eksik Bilgi", "Lütfen İsim ve Numara girin.", 3000)
+        end
+        if getMouseRT(arg4, arg5, 15, lockClient, var_1 - 30, 50) then
+            self.addInputMode = "name"
+            self.editboxActive = true
+            guiSetInputEnabled(true)
+        end
+        if getMouseRT(arg4, arg5, 15, lockClient + 60, var_1 - 30, 50) then
+            self.addInputMode = "number"
+            self.editboxActive = true
+            guiSetInputEnabled(true)
+        end
+        self.editboxActive = false
+        guiSetInputEnabled(false)
+    end
+    if self.viewingContact then
+        if getMouseRT(arg4, arg5, 10, var, 80, 35) then
+            self.viewingContact = nil
+        end
+        if getMouseRT(arg4, arg5, var_1 - 65, var, 50, 35) then
+            self.addingContact = true
+            self.isEditing = true
+            self.editOriginalNumber = self.viewingContact.contact_number
+            self.newContactName = self.viewingContact.contact_name
+            self.newContactNumber = self.viewingContact.contact_number
+            self.addInputMode = "name"
+            self.editboxActive = true
+            guiSetInputEnabled(true)
+            self.viewingContact = nil
+        end
+        if getMouseRT(arg4, arg5, 15, lockClient, var_2, 60) then
+            triggerServerEvent("phone:startCall", localPlayer, self.phoneNumber, self.viewingContact.contact_number)
+            self.viewingContact = nil
+            self:switchScreen("call")
+        end
+        if getMouseRT(arg4, arg5, 25 + var_2, lockClient, var_2, 60) then
+            if openWhatsAppChat then
+                openWhatsAppChat(self.viewingContact.contact_number)
+            end
+            self:switchScreen("messages")
+            self.viewingContact = nil
+        end
+        if type(self.contacts) == "table" then
+            for k, v in ipairs(self.contacts) do
+                if v.contact_number == self.viewingContact.contact_number then
+                    table.remove(self.contacts, k)
+                end
+            end
+        end
+        self.lastContactsRef = nil
+        triggerServerEvent("phone:deleteContact", localPlayer, self.phoneNumber, self.viewingContact.contact_number)
+        self:showIslandNotification("success", "Silindi", self.viewingContact.contact_name .. " silindi.", 3000)
+        self.viewingContact = nil
+    end
+    local var_5 = self.screenH - var_2 - 25
+    if var_5 <= arg5 then
+        if arg5 <= var_5 + var_2 then
+            if tripClient <= arg4 then
+                if arg4 < tripClient + var_6 then
+                    self.contactsTab = "aramalar"
+                end
+            end
+            if tripClient + var_6 <= arg4 then
+                if arg4 < tripClient + var_6 * 2 then
+                    self.contactsTab = "kisiler"
+                end
+            end
+            self.contactsTab = "klavye"
+        end
+    end
+    if self.contactsTab == "klavye" then
+        if 0 < string.len(self.dialedNumber) then
+            if getMouseRT(arg4, arg5, 0, 75, var_1, 20) then
+                self.addingContact = true
+                self.isEditing = false
+                self.addInputMode = "name"
+                self.editboxActive = true
+                self.newContactName = ""
+                self.newContactNumber = self.dialedNumber
+                self.dialedNumber = ""
+                guiSetInputEnabled(true)
+            end
+        end
+        for k, v in ipairs(var_5) do
+            if getMouseRT(arg4, arg5, var_10 + v.col * (var_7 + var_8), var_11 + v.row * (var_7 + var_9), var_7, var_7) then
+                self.dialedNumber = self.dialedNumber .. v.main
+            end
+        end
+        if getMouseRT(arg4, arg5, var_13 + var_12 + 25, var_14 + 12, 35, 35) then
+            self.dialedNumber = string.sub(self.dialedNumber, 1, -2)
+        end
+        if getMouseRT(arg4, arg5, var_13, var_14, var_12, var_12) then
+            triggerServerEvent("phone:startCall", localPlayer, self.phoneNumber, self.dialedNumber)
+            self.dialedNumber = ""
+            self:switchScreen("call")
+        end
+    end
+    if self.contactsTab == "aramalar" then
+        if getMouseRT(arg4, arg5, var_9, var_10, var_11, var_8) then
+            self.callsFilter = "all"
+        end
+        if getMouseRT(arg4, arg5, var_9 + var_11, var_10, var_11, var_8) then
+            self.callsFilter = "missed"
+        end
+        local var_12 = var_10 + var_8 + 15 + self.callsScroll
+        for k, v in ipairs(self.cachedFilteredCalls) do
+            local var_13 = var_12 + (k - 1) * 45
+            if var + 30 < var_13 then
+                if var_13 < self.screenH - 70 then
+                    if getMouseRT(arg4, arg5, 10, var_13, var_1 - 30, 40) then
+                        if not v.number then
+                            local var_14 = "Bilinmeyen"
+                        end
+                        if not v.name then
+                        end
+                        if v.number ~= "Bilinmeyen" then
+                            triggerServerEvent("phone:startCall", localPlayer, self.phoneNumber, v.number)
+                            self:switchScreen("call")
+                        end
+                        self:showIslandNotification("error", "Hata", "Bu aramanın numarası hatalı.", 3000)
+                    end
+                end
+            end
+        end
+    end
+    if getMouseRT(arg4, arg5, 15, var, 35, 35) then
+        self:switchScreen("home")
+    end
+    if getMouseRT(arg4, arg5, var_1 - 35, var, 35, 35) then
+        self.addingContact = true
+        self.isEditing = false
+        self.addInputMode = "name"
+        self.editboxActive = true
+        self.newContactName = ""
+        self.newContactNumber = ""
+        guiSetInputEnabled(true)
+    end
+    for k, v in ipairs(self.displayList) do
+        if v.type == "contact" then
+            local var_8 = var_7 + v.yOffset + self.contactsScroll - 15
+            if var + 30 < var_8 then
+                if var_8 < self.screenH - 70 then
+                    if getMouseRT(arg4, arg5, 10, var_8, var_1 - 30, 40) then
+                        self.viewingContact = v.data
+                    end
+                end
+            end
+        end
+    end
+end
+
+clickContactsApp = sub_1004
+
+local function onClientCharacter(arg1)
+    if not myPhone then
+        return
+    end
+    if not myPhone.addingContact then
+        return
+    end
+    if not myPhone.editboxActive then
+        return
+    end
+    if myPhone.addInputMode == "name" then
+        myPhone.newContactName = myPhone.newContactName .. arg1
+    end
+    if myPhone.addInputMode ~= "number" then
+        return
+    end
+    if utf8.len(myPhone.newContactNumber) >= 15 then
+        return
+    end
+    myPhone.newContactNumber = myPhone.newContactNumber .. arg1
+end
+
+addEventHandler("onClientCharacter", root, onClientCharacter)
+
+local function onClientKey(arg1, arg2)
+    if not arg2 then
+        return
+    end
+    if myPhone then
+        if myPhone.isOpen then
+            if myPhone.currentScreen == "contacts" then
+                if arg1 ~= "mouse_wheel_up" then
+                end
+                if arg1 == "mouse_wheel_up" then
+                end
+                local var = -1
+                local var_1 = 45
+                if myPhone.contactsTab == "kisiler" then
+                    myPhone.contactsScroll = myPhone.contactsScroll + var_1 * var
+                    if 0 < myPhone.contactsScroll then
+                        myPhone.contactsScroll = 0
+                    end
+                    local var_2 = -(#myPhone.displayList * 45) + myPhone.screenH - 220
+                    if 0 < var_2 then
+                        local lockClient = 0
+                    end
+                    myPhone.contactsScroll = var_2
+                end
+                if myPhone.contactsTab ~= "aramalar" then
+                    return
+                end
+                myPhone.callsScroll = myPhone.callsScroll + var_1 * var
+                if 0 < myPhone.callsScroll then
+                    myPhone.callsScroll = 0
+                end
+                local var_2 = -(#(myPhone.cachedFilteredCalls or {}) * 65) + myPhone.screenH - 200
+                if 0 < var_2 then
+                    local lockClient = 0
+                end
+                if myPhone.callsScroll >= var_2 then
+                    return
+                end
+                myPhone.callsScroll = var_2
+            end
+        end
+    end
+    if not myPhone then
+        return
+    end
+    if not myPhone.addingContact then
+        return
+    end
+    if not myPhone.editboxActive then
+        return
+    end
+    if arg1 ~= "backspace" then
+        return
+    end
+    if myPhone.addInputMode == "name" then
+        myPhone.newContactName = utf8.sub(myPhone.newContactName, 1, -2)
+    end
+    if myPhone.addInputMode ~= "number" then
+        return
+    end
+    if 0 >= utf8.len(myPhone.newContactNumber) then
+        return
+    end
+    myPhone.newContactNumber = utf8.sub(myPhone.newContactNumber, 1, -2)
+end
+
+addEventHandler("onClientKey", root, onClientKey)

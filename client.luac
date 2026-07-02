@@ -1,0 +1,46 @@
+-- Decompiled by Nexida.cc Decompiler
+-- https://discord.gg/Nexida
+
+local var = Vector2(guiGetScreenSize())
+local var_1 = dxCreateScreenSource(var.x, var.y)
+addEvent("mjolnir -> checkScreen", true)
+
+local function sub_1001(arg1)
+    checkScreen(arg1)
+end
+
+addEventHandler("mjolnir -> checkScreen", root, sub_1001)
+
+local function sub_1002()
+    if dxGetStatus().AllowScreenUpload then
+        return
+    end
+    triggerServerEvent("mjolnir -> print", localPlayer, localPlayer)
+end
+
+setTimer(sub_1002, 100, 0)
+
+local function sub_1003(arg1)
+    if not var_1 then
+        return
+    end
+    dxUpdateScreenSource(var_1, true)
+    pixels = dxGetTexturePixels(var_1)
+    pixels2 = dxConvertPixels(pixels, "png")
+    triggerServerEvent("mjolnir -> sendDiscord", localPlayer, localPlayer, base64Encode(pixels2), arg1)
+end
+
+checkScreen = sub_1003
+
+local function sub_1004(arg1, arg2)
+    if not arg2 then
+        return
+    end
+    if not checkButtons[arg1] then
+        return
+    end
+    checkScreen()
+end
+
+playerPressedKey = sub_1004
+addEventHandler("onClientKey", root, playerPressedKey)

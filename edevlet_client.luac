@@ -1,0 +1,721 @@
+local function decode_hex_literal(hex)
+    return (hex:gsub("%x%x", function(byte)
+        return string.char(tonumber(byte, 16))
+    end))
+end
+
+-- Decompiled by Nexida.cc Decompiler
+-- https://discord.gg/Nexida
+
+local var = {}
+var.screen = "home"
+var.targetScroll = 0
+var.currentScroll = 0
+var.minScroll = 0
+var.dataLoaded = false
+var.vehicles = {}
+var.houses = {}
+var.charData = {}
+var.searchQuery = ""
+var.isSearchActive = false
+var.paymentOverlay = false
+var.paymentOverlayY = 9999
+var.paymentData = {}
+var.selectedCard = 1
+var.cardCurrentY = {}
+var.bankCardsRequested = false
+EDevlet = var
+EDevlet.__index = EDevlet
+
+local function var_1(arg1)
+    local var = setmetatable({}, arg1)
+    addEvent("edevlet:receiveData", true)
+    local function sub_1001(arg1, arg2, arg3)
+        var.vehicles = {}
+        var.houses = {}
+        var.charData = {}
+        var.dataLoaded = true
+    end
+    addEventHandler("edevlet:receiveData", root, sub_1001)
+    return var
+end
+
+EDevlet.new = var_1
+
+local function var_2(arg1, arg2)
+    local data = (type(arg1) == "table" and arg1 or (type(arg2) == "table" and arg2 or nil))
+    local tostring = data and data.tostring
+    local string = data and data.string
+    local gsub = data and data.gsub
+end
+
+EDevlet.format = var_2
+
+local function lockClient(arg1)
+    if not ModernBank then
+        return
+    end
+    if not ModernBank.getBankCards then
+        return
+    end
+    return ModernBank:getBankCards()
+end
+
+EDevlet.getBankCards = lockClient
+App = EDevlet:new()
+addEvent("edevlet:onOpen", true)
+local tripClient = "edevlet:onOpen"
+
+local function var_5()
+    triggerServerEvent("edevlet:requestData", localPlayer)
+    triggerServerEvent("bank:requestMyCards", localPlayer)
+    App.bankCardsRequested = false
+end
+
+addEventHandler("edevlet:onOpen", root, var_5)
+addEvent("edevlet:notification", true)
+local var_6 = "edevlet:notification"
+
+local function var_7(arg1, arg2, arg3)
+    triggerEvent("phone:showIOSNotification", localPlayer, "e-Devlet", "edevlet", arg2, arg3)
+    if arg1 ~= "success" then
+    end
+    triggerServerEvent("bank:requestMyCards", localPlayer)
+    if not App then
+        return
+    end
+    App.bankCardsRequested = false
+end
+
+addEventHandler("edevlet:notification", root, var_7)
+
+local function var_8(self, arg2, arg3, arg4)
+    local var = arg2.screenW
+    local var_1 = arg2.screenH
+    if not self.bankCardsRequested then
+        self.bankCardsRequested = true
+        triggerServerEvent("bank:requestMyCards", localPlayer)
+    end
+    dxDrawRectangle(0, 0, var, var_1, tocolor(10, 10, 12, 255))
+    self.currentScroll = self.currentScroll + (self.targetScroll - self.currentScroll) * 0.14999999999999999
+    if self.screen == "home" then
+        self:renderHome(arg2, arg3, arg4, var, var_1)
+    end
+    if self.screen == "vehicles" then
+        self:renderVehicles(arg2, arg3, arg4, var, var_1)
+    end
+    if self.screen == "houses" then
+        self:renderHouses(arg2, arg3, arg4, var, var_1)
+    end
+    if self.screen == "licenses" then
+        self:renderLicenses(arg2, arg3, arg4, var, var_1)
+    end
+    dxDrawSmoothRect(0, 0, var, 85, tocolor(208, 1, 27, 185), 25)
+    local var_2 = "icons/edevlet_solid.png"
+    if fileExists(var_2) then
+        dxDrawImage(60, 45, 35, 35, var_2)
+    end
+    dxDrawText("e-Devlet", 15, 28, var, 85, tocolor(255, 255, 255, 255), 1, arg2.menuFonts.sfBold2, "center", "center")
+    dxDrawText("Vatandaş Portalı", 28, 56, var, 85, tocolor(255, 255, 255, 255), 1, arg2.menuFonts.sfMedium, "center", "center")
+    self:renderPaymentOverlay(arg2, arg3, arg4)
+end
+
+EDevlet.render = var_8
+
+local function var_9(self, arg2, arg3, arg4)
+    local var = arg2.screenW
+    self.paymentOverlayY = self.paymentOverlayY + (arg2.screenH - self.paymentOverlayY) * 0.14999999999999999
+    local tripClient = math.max(0, math.min(150, (arg2.screenH - self.paymentOverlayY) / var_2 * 150))
+    dxDrawRectangle(0, 0, var, arg2.screenH, tocolor(0, 0, 0, tripClient))
+    dxDrawSmoothRect(0, self.paymentOverlayY, var, var_2 + 50, tocolor(15, 15, 15, 255), 25)
+    dxDrawSmoothRect(var / 2 - 25, self.paymentOverlayY + 10, 50, 5, tocolor(60, 60, 60, 255), 2.5)
+    local var_5 = getMouseRT(arg3, arg4, var - 45, self.paymentOverlayY + 25, 30, 30)
+    dxDrawSmoothRect(var - 45, self.paymentOverlayY + 25, 30, 30, tocolor(30, 30, 30, 255), 15)
+    if not self.paymentData.amount then
+        local var_6 = "Ödenecek Tutar: "
+    end
+    if not self.bankCardsRequested then
+        self.bankCardsRequested = true
+        triggerServerEvent("bank:requestMyCards", localPlayer)
+    end
+    local var_6 = self:getBankCards()
+    if #var_6 == 0 then
+        local var_7 = "Aktif bir kart bulunamadı"
+        local var_10 = "left"
+    end
+    if #var_6 < self.selectedCard then
+        self.selectedCard = 1
+    end
+    table.sort(var_14, function(arg1, arg2)
+    return true
+end)
+    for k, v in ipairs(var_14) do
+        if not self.cardCurrentY[v] then
+            local var_16 = var_10 + (var_7[v] - 1) * var_11
+        end
+    end
+    self.hoveredPaymentCard = nil
+    table.insert(var_16, var_15)
+    table.sort(var_16, function(arg1, arg2)
+    return true
+end)
+    for k, v in ipairs(var_16) do
+        local var_18 = var_6[v]
+        local onClientCharacter = var_10 + (var_7[v] - 1) * var_11
+        self.cardCurrentY[v] = self.cardCurrentY[v] + (onClientCharacter - self.cardCurrentY[v]) * 0.14999999999999999
+        local var_20 = self.cardCurrentY[v]
+        dxDrawRectangle(20, var_20 + 5, var_12, var_13, tocolor(0, 0, 0, 50))
+        dxDrawSmoothRect(20, var_20, var_12, var_13, var_18.color, 16)
+        local onClientKey = bitExtract(var_18.textColor, 16, 8)
+        local var_22 = bitExtract(var_18.textColor, 8, 8)
+        local var_23 = bitExtract(var_18.textColor, 0, 8)
+        local var_24 = decode_hex_literal("E280A2E280A2E280A2E280A220") .. string.sub(var_18.no, -4)
+        dxDrawText(decode_hex_literal("E282BA") .. self:format(var_18.balance), 35, var_20 + 48, 100, var_20 + 32, var_18.textColor, 1, arg2.menuFonts.sfBold10, "left", "center")
+        local var_25 = getPlayerName(localPlayer):gsub("_", " ")
+        dxDrawText(var_18.no, 35, var_20 + 10 + var_13 - 55, var_12, var_20 + var_13 - 35, var_18.textColor, 1, arg2.menuFonts.sfBold10, "left", "center")
+    end
+    local onClientCharacter = getMouseRT(arg3, arg4, 20, var_18, var_12, 50)
+    dxDrawSmoothRect(20, var_18, var_12, 50, tocolor(46, 204, 113, 255), 12)
+end
+
+EDevlet.renderPaymentOverlay = var_9
+
+local function var_10(self, arg2, arg3, arg4, arg5, arg6)
+    local var = getPlayerName(localPlayer):gsub("_", " ")
+    dxDrawText("Merhaba, " .. var, 20, 105, arg5, 125, tocolor(255, 255, 255, 255), 1, arg2.menuFonts.sfBold, "left", "center")
+    dxDrawText("Size nasıl yardımcı olabilirim?", 20, 125, arg5, 145, tocolor(150, 150, 150, 255), 1, arg2.menuFonts.sfMedium2, "left", "center")
+    local var_1 = arg5 - 40
+    local var_2 = 75
+    local lockClient = 20
+    local var_5 = getMouseRT(arg3, arg4, lockClient, 160, var_1, var_2)
+    if var_5 then
+    end
+    dxDrawSmoothRect(lockClient, 160, var_1, var_2, tocolor(22, 22, 26, 255), 12)
+    dxDrawSmoothRect(lockClient + 15, 160 + 17, 40, 40, tocolor(229, 57, 53, 30), 10)
+    dxDrawText(decode_hex_literal("EF86B9"), lockClient + 15, 160 + 17, lockClient + 55, 160 + 57, tocolor(229, 57, 53, 255), 1, arg2.menuFonts.icon, "center", "center")
+    dxDrawText("Araçlarım", lockClient + 65, 160 + 20, arg5, 160 + 40, tocolor(255, 255, 255, 255), 1, arg2.menuFonts.sfBold10, "left", "center")
+    dxDrawText(#self.vehicles .. " Kayıtlı Araç", lockClient + 65, 160 + 40, arg5, 160 + 55, tocolor(150, 150, 150, 255), 1, arg2.menuFonts.sfMedium, "left", "center")
+    dxDrawText(decode_hex_literal("EF8485"), 0, 160, arg5 - 32, 160 + var_2, tocolor(100, 100, 100, 255), 1, arg2.menuFonts.iconSmall, "right", "center")
+    local var_6 = 160 + var_2 + 12
+    local var_7 = getMouseRT(arg3, arg4, lockClient, var_6, var_1, var_2)
+    if var_7 then
+    end
+    dxDrawSmoothRect(lockClient, var_6, var_1, var_2, tocolor(22, 22, 26, 255), 12)
+    dxDrawSmoothRect(lockClient + 15, var_6 + 17, 40, 40, tocolor(52, 152, 219, 30), 10)
+    dxDrawText(decode_hex_literal("EF8095"), lockClient + 15, var_6 + 17, lockClient + 55, var_6 + 57, tocolor(52, 152, 219, 255), 1, arg2.menuFonts.icon, "center", "center")
+    dxDrawText("Taşınmazlarım", lockClient + 65, var_6 + 20, arg5, var_6 + 40, tocolor(255, 255, 255, 255), 1, arg2.menuFonts.sfBold10, "left", "center")
+    dxDrawText(#self.houses .. " Kayıtlı Mülk", lockClient + 65, var_6 + 40, arg5, var_6 + 55, tocolor(150, 150, 150, 255), 1, arg2.menuFonts.sfMedium, "left", "center")
+    dxDrawText(decode_hex_literal("EF8485"), 0, var_6, arg5 - 32, var_6 + var_2, tocolor(100, 100, 100, 255), 1, arg2.menuFonts.iconSmall, "right", "center")
+    local var_8 = var_6 + var_2 + 12
+    local var_9 = getMouseRT(arg3, arg4, lockClient, var_8, var_1, var_2)
+    if var_9 then
+    end
+    dxDrawSmoothRect(lockClient, var_8, var_1, var_2, tocolor(22, 22, 26, 255), 12)
+    dxDrawSmoothRect(lockClient + 15, var_8 + 17, 40, 40, tocolor(46, 204, 113, 30), 10)
+    dxDrawText(decode_hex_literal("EF8B82"), lockClient + 15, var_8 + 17, lockClient + 55, var_8 + 57, tocolor(46, 204, 113, 255), 1, arg2.menuFonts.icon, "center", "center")
+    dxDrawText("Kimlik ve Lisanslar", lockClient + 65, var_8 + 20, arg5, var_8 + 40, tocolor(255, 255, 255, 255), 1, arg2.menuFonts.sfBold10, "left", "center")
+    dxDrawText("Sürücü belgesi ve sicil", lockClient + 65, var_8 + 40, arg5, var_8 + 55, tocolor(150, 150, 150, 255), 1, arg2.menuFonts.sfMedium, "left", "center")
+    dxDrawText(decode_hex_literal("EF8485"), 0, var_8, arg5 - 32, var_8 + var_2, tocolor(100, 100, 100, 255), 1, arg2.menuFonts.iconSmall, "right", "center")
+end
+
+EDevlet.renderHome = var_10
+
+local function var_11(self, arg2, arg3, arg4, arg5, arg6)
+    local var_1 = utf8.lower(self.searchQuery)
+    for k, v in ipairs(self.vehicles) do
+        table.insert(var, v)
+    end
+    self.minScroll = math.min(0, -(var_8 - arg6 - tripClient - var_7 + 20))
+    if self.targetScroll < self.minScroll then
+        self.targetScroll = self.minScroll
+    end
+    if 0 < self.targetScroll then
+        self.targetScroll = 0
+    end
+    local var_9 = tripClient + self.currentScroll
+    for k, v in ipairs(var) do
+        if 100 < var_9 then
+            if var_9 < arg6 - var_7 + 20 then
+                dxDrawSmoothRect(var_5, var_9, var_6, var_2, tocolor(22, 22, 26, 255), 12)
+                dxDrawSmoothRect(var_5 + 8, var_9 + 20, 25, 25, tocolor(229, 57, 53, 20), 8)
+                if 0 < v.tax then
+                    local var_14 = getMouseRT(arg3, arg4, var_12, var_13, var_10, var_11)
+                    dxDrawSmoothRect(var_12, var_13, var_10, var_11, tocolor(229, 57, 53, 255), 8)
+                    local var_15 = "center"
+                end
+                dxDrawSmoothRect(var_12, var_13, var_10, var_11, tocolor(46, 204, 113, 20), 8)
+                local var_16 = tocolor(46, 204, 113, 255)
+                local onClientCharacter = "center"
+                local var_20 = "center"
+            end
+        end
+    end
+    if #var == 0 then
+        local var_10 = "center"
+    end
+    dxDrawRectangle(0, 85, arg5, 90, tocolor(10, 10, 12, 255))
+    local var_10 = getMouseRT(arg3, arg4, 10, 90, 40, 35)
+    if var_10 then
+        local var_11 = decode_hex_literal("EF8193")
+    end
+    local var_13 = getMouseRT(arg3, arg4, 20, var_11, arg5 - 40, var_12)
+    dxDrawSmoothRect(20, var_11, arg5 - 40, var_12, (tocolor(35, 35, 40, 255) or tocolor(22, 22, 26, 255)), 10)
+    local var_14 = self.searchQuery
+    if self.isSearchActive then
+        if getTickCount() % 1000 < 500 then
+            local var_15 = var_14 .. "|"
+        end
+    end
+    for k, v in ipairs(self.vehicles) do
+        if 0 < v.tax then
+            local onClientRender = var_16 + v.tax
+        end
+    end
+    dxDrawRectangle(0, onClientRender, arg5, var_7, tocolor(10, 10, 12, 255))
+    dxDrawRectangle(0, onClientRender, arg5, 1, tocolor(30, 30, 35, 255))
+    if 0 < var_16 then
+        local var_22 = getMouseRT(arg3, arg4, var_20, onClientKey, var_18, onClientCharacter)
+        dxDrawSmoothRect(var_20, onClientKey, var_18, onClientCharacter, tocolor(229, 57, 53, 255), 10)
+    end
+end
+
+EDevlet.renderVehicles = var_11
+
+local function var_12(self, arg2, arg3, arg4, arg5, arg6)
+    local var_1 = utf8.lower(self.searchQuery)
+    for k, v in ipairs(self.houses) do
+        table.insert(var, v)
+    end
+    self.minScroll = math.min(0, -(var_8 - arg6 - tripClient - var_7 + 20))
+    if self.targetScroll < self.minScroll then
+        self.targetScroll = self.minScroll
+    end
+    if 0 < self.targetScroll then
+        self.targetScroll = 0
+    end
+    local var_9 = tripClient + self.currentScroll
+    for k, v in ipairs(var) do
+        if 100 < var_9 then
+            if var_9 < arg6 - var_7 + 20 then
+                dxDrawSmoothRect(var_5, var_9, var_6, var_2, tocolor(22, 22, 26, 255), 12)
+                dxDrawSmoothRect(var_5 + 8, var_9 + 20, 25, 25, tocolor(52, 152, 219, 20), 8)
+                if 0 < v.tax then
+                    local var_14 = getMouseRT(arg3, arg4, var_12, var_13, var_10, var_11)
+                    dxDrawSmoothRect(var_12, var_13, var_10, var_11, tocolor(52, 152, 219, 255), 8)
+                    local var_15 = "center"
+                end
+                dxDrawSmoothRect(var_12, var_13, var_10, var_11, tocolor(46, 204, 113, 20), 8)
+                local var_16 = tocolor(46, 204, 113, 255)
+                local onClientCharacter = "center"
+                local var_20 = "center"
+            end
+        end
+    end
+    if #var == 0 then
+        local var_10 = "center"
+    end
+    dxDrawRectangle(0, 85, arg5, 90, tocolor(10, 10, 12, 255))
+    local var_10 = getMouseRT(arg3, arg4, 10, 90, 40, 35)
+    if var_10 then
+        local var_11 = decode_hex_literal("EF8193")
+    end
+    local var_13 = getMouseRT(arg3, arg4, 20, var_11, arg5 - 40, var_12)
+    dxDrawSmoothRect(20, var_11, arg5 - 40, var_12, (tocolor(35, 35, 40, 255) or tocolor(22, 22, 26, 255)), 10)
+    local var_14 = self.searchQuery
+    if self.isSearchActive then
+        if getTickCount() % 1000 < 500 then
+            local var_15 = var_14 .. "|"
+        end
+    end
+    for k, v in ipairs(self.houses) do
+        if 0 < v.tax then
+            local onClientRender = var_16 + v.tax
+        end
+    end
+    dxDrawRectangle(0, onClientRender, arg5, var_7, tocolor(10, 10, 12, 255))
+    dxDrawRectangle(0, onClientRender, arg5, 1, tocolor(30, 30, 35, 255))
+    if 0 < var_16 then
+        local var_22 = getMouseRT(arg3, arg4, var_20, onClientKey, var_18, onClientCharacter)
+        dxDrawSmoothRect(var_20, onClientKey, var_18, onClientCharacter, tocolor(52, 152, 219, 255), 10)
+    end
+end
+
+EDevlet.renderHouses = var_12
+
+local function sub_1002(self, arg2, arg3, arg4, arg5, arg6)
+    if 50 < var_1 then
+        if var_1 < arg6 + 20 then
+            dxDrawSmoothRect(20, var_1, arg5 - 40, 110, tocolor(30, 40, 50, 255), 15)
+            dxDrawSmoothRect(35, var_1 + 35, 50, 50, tocolor(255, 255, 255, 10), 10)
+            if not self.charData.name then
+                local var_2 = "İsim: "
+                local lockClient = "Bilinmiyor"
+            end
+            if not self.charData.gender then
+                local var_2 = "Cinsiyet: "
+                local lockClient = "Bilinmiyor"
+            end
+            if not self.charData.age then
+                local var_2 = "Yaş: "
+                local lockClient = "Bilinmiyor"
+            end
+        end
+    end
+    tripClient.name = "B Sınıfı Sürücü Belgesi"
+    tripClient.val = self.charData.car
+    tripClient.icon = decode_hex_literal("EF86B9")
+    var_5.name = "A Sınıfı Motor Ehliyeti"
+    var_5.val = self.charData.bike
+    var_5.icon = decode_hex_literal("EF889C")
+    var_6.name = "Deniz Taşıtı Ehliyeti"
+    var_6.val = self.charData.boat
+    var_6.icon = decode_hex_literal("EF84BD")
+    var_7.name = "Silah Taşıma Ruhsatı"
+    var_7.val = self.charData.gun
+    var_7.icon = decode_hex_literal("EF8383")
+    for k, v in ipairs(lockClient) do
+        if 80 < var_2 then
+            if var_2 < arg6 + 20 then
+                dxDrawSmoothRect(20, var_2, arg5 - 40, 55, tocolor(22, 22, 26, 255), 12)
+                dxDrawSmoothRect(28, var_2 + 12, 30, 30, tocolor(255, 255, 255, 10), 8)
+                if tonumber(v.val) < 0 then
+                    local var_9 = "El Konuldu"
+                    local var_10 = tocolor(241, 196, 15, 255)
+                end
+                local var_11 = tocolor(231, 76, 60, 255)
+                local var_14 = "right"
+                local var_15 = "center"
+            end
+        end
+    end
+    self.minScroll = math.min(0, -(var_9 - arg6 - 145 + 20))
+    if self.targetScroll < self.minScroll then
+        self.targetScroll = self.minScroll
+    end
+    if 0 < self.targetScroll then
+        self.targetScroll = 0
+    end
+    dxDrawRectangle(0, 85, arg5, 45, tocolor(10, 10, 12, 255))
+    local var_10 = getMouseRT(arg3, arg4, 10, 90, 40, 35)
+    if var_10 then
+        local var_11 = decode_hex_literal("EF8193")
+    end
+end
+
+EDevlet.renderLicenses = sub_1002
+
+local function sub_1003(self, arg2, arg3, arg4, arg5, arg6)
+    local var = arg2.screenW
+    local var_1 = arg2.screenH
+    if self.paymentOverlay then
+        self.paymentOverlay = false
+        playSound("sounds/click.mp3")
+        local tripClient = self:getBankCards()
+        if self.hoveredPaymentCard then
+            self.selectedCard = self.hoveredPaymentCard
+            playSound("sounds/click.mp3")
+        end
+        local var_5 = tripClient[self.selectedCard]
+        if not var_5 then
+            playSound("sounds/error.mp3")
+            triggerEvent("edevlet:notification", localPlayer, "error", "İşlem Başarısız", "Lütfen bir ödeme kartı seçin.")
+        end
+        local var_6 = self.paymentData
+        local var_7 = var_5.no
+        if var_6.type == "vehicle_single" then
+            triggerServerEvent("edevlet:payTax", localPlayer, var_6.id, var_6.amount, var_7)
+        end
+        if var_6.type == "vehicle_all" then
+            triggerServerEvent("edevlet:payAllTaxes", localPlayer, var_6.amount, var_7)
+        end
+        if var_6.type == "house_single" then
+            triggerServerEvent("edevlet:payHouseTax", localPlayer, var_6.id, var_6.amount, var_7)
+        end
+        if var_6.type == "house_all" then
+            triggerServerEvent("edevlet:payAllHouseTaxes", localPlayer, var_6.amount, var_7)
+        end
+        self.paymentOverlay = false
+        self.bankCardsRequested = false
+        playSound("sounds/click.mp3")
+    end
+    if self.screen == "home" then
+        if getMouseRT(arg5, arg6, 20, 160, var - 40, 75) then
+            self.screen = "vehicles"
+            self.targetScroll = 0
+            self.currentScroll = 0
+            self.searchQuery = ""
+            playSound("sounds/click.mp3")
+        end
+        if getMouseRT(arg5, arg6, 20, 247, var - 40, 75) then
+            self.screen = "houses"
+            self.targetScroll = 0
+            self.currentScroll = 0
+            self.searchQuery = ""
+            playSound("sounds/click.mp3")
+        end
+        self.screen = "licenses"
+        self.targetScroll = 0
+        self.currentScroll = 0
+        playSound("sounds/click.mp3")
+    end
+    if self.screen == "vehicles" then
+        for k, v in ipairs(self.vehicles) do
+            if 0 < v.tax then
+                local lockClient = var_2 + v.tax
+            end
+        end
+        if 0 < var_2 then
+            if getMouseRT(arg5, arg6, var_7, var_8, var_5, var_6) then
+                self.paymentOverlay = true
+                self.paymentData = { type = "vehicle_all", amount = var_2 }
+                playSound("sounds/click.mp3")
+            end
+        end
+        if getMouseRT(arg5, arg6, 10, 90, 40, 35) then
+            self.screen = "home"
+            self.isSearchActive = false
+            self.searchQuery = ""
+            playSound("sounds/click.mp3")
+        end
+        if getMouseRT(arg5, arg6, 20, 135, var - 40, 35) then
+            self.isSearchActive = true
+        end
+        self.isSearchActive = false
+        local tripClient = utf8.lower(self.searchQuery)
+        for k, v in ipairs(self.vehicles) do
+            table.insert(lockClient, v)
+        end
+        local var_7 = 180 + self.currentScroll
+        for k, v in ipairs(lockClient) do
+            if 100 < var_7 then
+                if var_7 < var_1 - var_11 then
+                    if 0 < v.tax then
+                        if getMouseRT(arg5, arg6, var_10, var_12, var_8, var_9) then
+                            self.paymentOverlay = true
+                            self.paymentData = { type = "vehicle_single", id = v.id, amount = v.tax }
+                            playSound("sounds/click.mp3")
+                        end
+                    end
+                end
+            end
+        end
+    end
+    if self.screen == "houses" then
+        for k, v in ipairs(self.houses) do
+            if 0 < v.tax then
+                local lockClient = var_2 + v.tax
+            end
+        end
+        if 0 < var_2 then
+            if getMouseRT(arg5, arg6, var_7, var_8, var_5, var_6) then
+                self.paymentOverlay = true
+                self.paymentData = { type = "house_all", amount = var_2 }
+                playSound("sounds/click.mp3")
+            end
+        end
+        if getMouseRT(arg5, arg6, 10, 90, 40, 35) then
+            self.screen = "home"
+            self.isSearchActive = false
+            self.searchQuery = ""
+            playSound("sounds/click.mp3")
+        end
+        if getMouseRT(arg5, arg6, 20, 135, var - 40, 35) then
+            self.isSearchActive = true
+        end
+        self.isSearchActive = false
+        local tripClient = utf8.lower(self.searchQuery)
+        for k, v in ipairs(self.houses) do
+            table.insert(lockClient, v)
+        end
+        local var_7 = 180 + self.currentScroll
+        for k, v in ipairs(lockClient) do
+            if 100 < var_7 then
+                if var_7 < var_1 - var_11 then
+                    if 0 < v.tax then
+                        if getMouseRT(arg5, arg6, var_10, var_12, var_8, var_9) then
+                            self.paymentOverlay = true
+                            self.paymentData = { type = "house_single", id = v.id, amount = v.tax }
+                            playSound("sounds/click.mp3")
+                        end
+                    end
+                end
+            end
+        end
+    end
+    self.screen = "home"
+    playSound("sounds/click.mp3")
+end
+
+EDevlet.click = sub_1003
+
+local function sub_1004(self, arg2, arg3)
+    if self.screen == "home" then
+        return
+    end
+    if not arg3 then
+        return
+    end
+    if arg2 == "mouse_wheel_down" then
+        self.targetScroll = math.max(self.minScroll, self.targetScroll - 60)
+    end
+    if arg2 ~= "mouse_wheel_up" then
+        return
+    end
+    self.targetScroll = math.min(0, self.targetScroll + 60)
+end
+
+EDevlet.scroll = sub_1004
+
+renderEDevlet = function(arg1, arg2, arg3)
+    App:render(arg1, arg2, arg3)
+end
+
+clickEDevlet = function(arg1, arg2, arg3, arg4, arg5)
+    App:click(arg1, arg2, arg3, arg4, arg5)
+end
+
+local var_16 = "onClientRender"
+
+local function onClientRender()
+    if myPhone then
+        if myPhone.isOpen then
+        end
+    end
+    if not App then
+        return
+    end
+    App.bankCardsRequested = false
+    App.isSearchActive = false
+end
+
+addEventHandler("onClientRender", root, onClientRender)
+local var_18 = "onClientCharacter"
+
+local function onClientCharacter(arg1)
+    if getKeyState("lctrl") then
+        return
+    end
+    if getKeyState("rctrl") then
+        return
+    end
+    if not myPhone then
+        return
+    end
+    if not myPhone.isOpen then
+        return
+    end
+    if myPhone.currentScreen ~= "edevlet" then
+        return
+    end
+    if not App then
+        return
+    end
+    if not App.isSearchActive then
+        return
+    end
+    App.searchQuery = App.searchQuery .. arg1
+end
+
+addEventHandler("onClientCharacter", root, onClientCharacter)
+local state = nil
+local var_20 = "onClientKey"
+
+local function onClientKey(arg1, arg2)
+    if not myPhone then
+        return
+    end
+    if not myPhone.isOpen then
+        return
+    end
+    if myPhone.currentScreen ~= "edevlet" then
+        return
+    end
+    if App then
+        if App.isSearchActive and arg1 ~= "mouse1" and arg1 ~= "mouse2" and arg1 ~= "mouse_wheel_up" and arg1 ~= "mouse_wheel_down" and arg1 ~= "escape" then
+            if arg1 ~= "lctrl" and arg1 ~= "rctrl" and arg1 ~= "lshift" and arg1 ~= "rshift" and arg1 ~= "lalt" and arg1 ~= "ralt" then
+            end
+            local flag = true
+            if not flag then
+                cancelEvent()
+            end
+        end
+    end
+    if not arg2 then
+        if arg1 ~= "backspace" then
+            return
+        end
+        if not isTimer(state) then
+            return
+        end
+        killTimer(state)
+    end
+    if App then
+        if App.isSearchActive then
+            if arg1 == "backspace" then
+                local function sub_1005()
+                    if 0 >= utf8.len(App.searchQuery) then
+                        return
+                    end
+                    App.searchQuery = utf8.sub(App.searchQuery, 1, -2)
+                end
+                sub_1005()
+                if isTimer(state) then
+                    killTimer(state)
+                end
+                state = setTimer(sub_1005, 100, 0)
+            end
+            if arg1 == "space" then
+                App.searchQuery = App.searchQuery .. " "
+            end
+            if arg1 == "v" then
+                if not getKeyState("lctrl") then
+                end
+                local var = getClipboard()
+                local var_1 = string.gsub(var, "[\r\n]", "")
+                App.searchQuery = App.searchQuery .. var_1
+            end
+            if arg1 ~= "enter" and arg1 ~= "num_enter" then
+            end
+            App.isSearchActive = false
+        end
+    end
+    if not App then
+        return
+    end
+    App:scroll(arg1, arg2)
+end
+
+addEventHandler("onClientKey", root, onClientKey)
+
+local function sub_1006(self, arg2)
+    if arg2 == "vehicles" then
+        self.vehicles = {}
+        triggerServerEvent("edevlet:requestData", localPlayer)
+        self.dataLoaded = true
+    end
+    if arg2 == "houses" then
+        self.houses = {}
+        triggerServerEvent("edevlet:requestData", localPlayer)
+        self.dataLoaded = true
+    end
+    if arg2 ~= "all" then
+        return
+    end
+    self.vehicles = {}
+    self.houses = {}
+    triggerServerEvent("edevlet:requestData", localPlayer)
+    self.dataLoaded = true
+end
+
+EDevlet.refreshData = sub_1006
+addEvent("edevlet:refreshData", true)
+local var_23 = "edevlet:refreshData"
+
+local function sub_1007(arg1)
+    if not App then
+        return
+    end
+    App:refreshData(arg1)
+end
+
+addEventHandler("edevlet:refreshData", root, sub_1007)

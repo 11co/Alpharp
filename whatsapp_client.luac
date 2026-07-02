@@ -1,0 +1,1147 @@
+local function decode_hex_literal(hex)
+    return (hex:gsub("%x%x", function(byte)
+        return string.char(tonumber(byte, 16))
+    end))
+end
+
+-- Decompiled by Nexida.cc Decompiler
+-- https://discord.gg/Nexida
+
+PhoneMessages = {}
+PhoneMessages.__index = PhoneMessages
+local state = nil
+local state_1 = nil
+
+local function var(arg1, arg2, arg3)
+    if state then
+        if isElement(state) then
+            destroyElement(state)
+        end
+    end
+    if state_1 then
+        if isElement(state_1) then
+            destroyElement(state_1)
+        end
+    end
+    state = createBlip(arg1, arg2, arg3, 41)
+    state_1 = createMarker(arg1, arg2, arg3, "checkpoint", 4, 37, 211, 102, 100)
+    local function sub_1001(arg1)
+        if arg1 ~= localPlayer then
+            return
+        end
+        if state then
+            if isElement(state) then
+                destroyElement(state)
+            end
+        end
+        if state_1 then
+            if isElement(state_1) then
+                destroyElement(state_1)
+            end
+        end
+        if not myPhone then
+            return
+        end
+        if not myPhone.showIslandNotification then
+            return
+        end
+        myPhone:showIslandNotification("success", "Navigasyon", "Hedefe ulaştınız.", 4000)
+    end
+    addEventHandler("onClientMarkerHit", state_1, sub_1001)
+    if not myPhone then
+        return
+    end
+    if not myPhone.showIslandNotification then
+        return
+    end
+    myPhone:showIslandNotification("info", "Rota Oluşturuldu", "F11 Haritasından takip edebilirsiniz.", 4000)
+end
+
+local function var_2(arg1, arg2)
+    local var = setmetatable({}, PhoneMessages)
+    var.phone = arg2
+    var.tab = "chats"
+    var.scroll = 0
+    var.activeChat = nil
+    var.inputText = ""
+    var.editboxActive = false
+    var.attachMenuOpen = false
+    var.groupedMessages = {}
+    var.svgData = {}
+    var.searchQuery = ""
+    var.searchActive = false
+    var.filteredChats = {}
+    var.replyingTo = nil
+    var.swipedChat = nil
+    var.contextMenu = nil
+    var.dragActive = false
+    var.dragStartX = 0
+    var.dragStartY = 0
+    var.dragCurrentX = 0
+    var.dragTarget = nil
+    var.dragType = nil
+    var.mouse2Down = false
+    var.ibanPanelOpen = false
+    var.ibanPanelY = 9999
+    var.waCardCurrentY = {}
+    var.lastMessageTime = 0
+    var.messageCooldown = 5000
+    {}.waGreen = tocolor(37, 211, 102, 255)
+    {}.waBlue = tocolor(83, 189, 235, 255)
+    {}.waRed = tocolor(239, 83, 80, 255)
+    {}.bgDefault = tocolor(12, 12, 12, 255)
+    {}.bgChat = tocolor(6, 6, 6, 230)
+    {}.headerBg = tocolor(22, 22, 22, 255)
+    {}.bubbleMe = tocolor(19, 77, 55, 255)
+    {}.bubbleThem = tocolor(30, 30, 30, 255)
+    {}.hoverBg = tocolor(35, 35, 35, 255)
+    {}.lineColor = tocolor(35, 35, 35, 255)
+    {}.inputBg = tocolor(35, 35, 35, 255)
+    {}.avatarBg = tocolor(45, 45, 45, 255)
+    {}.shadow = tocolor(0, 0, 0, 50)
+    {}.textDark = tocolor(240, 240, 240, 255)
+    {}.textLight = tocolor(255, 255, 255, 255)
+    {}.textGray = tocolor(140, 140, 140, 255)
+    var.theme = {}
+    var.bgImage = dxCreateTexture("images/whatsappback.png", "argb", true, "clamp")
+    return var
+end
+
+PhoneMessages.new = var_2
+
+local function lockClient(arg1, arg2)
+    if not arg2 then
+        return ""
+    end
+    local var = tostring(arg2):gsub("%D", "")
+    local var_1 = tostring(arg2)
+    if #var == 12 then
+        if var:sub(1, 2) == "90" then
+            local var_2 = var:sub(3)
+            local lockClient = var:sub(3)
+        end
+        local var_2 = var:sub(1, 2)
+    end
+    if #var ~= 11 then
+        return var
+    end
+    if var:sub(1, 1) ~= "0" then
+        return var
+    end
+    local var_2 = var:sub(2)
+    return var_2
+end
+
+PhoneMessages.cleanNum = lockClient
+
+local function tripClient(arg1, arg2)
+    if arg2 then
+    end
+    return "?"
+    end
+
+    if value_2 and value_2 ~= "" then
+        local var = ""
+    end
+    local var = "" .. ""
+    if var == "" then
+    end
+    return var
+end
+PhoneMessages.getInitials = tripClient
+
+local function var_5(self)
+    if getTickCount() - self.lastMessageTime < self.messageCooldown then
+        if self.phone then
+            if self.phone.showIslandNotification then
+                self.phone:showIslandNotification("warning", "Spam Koruması", "Çok hızlı mesaj gönderiyorsunuz! (5sn)", 3000)
+            end
+        end
+        return false
+    end
+    self.lastMessageTime = getTickCount()
+    return true
+end
+
+PhoneMessages.canSendMessage = var_5
+
+local function var_6(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13)
+    (_G._dxDrawText or _G.dxDrawText)(arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, "left", "top", false, false, false, false, true)
+end
+
+PhoneMessages.drawText = var_6
+
+local function var_7(self, arg2, arg3, arg4, arg5, arg6, arg7, arg8)
+    local text = string.format("%s_%s_%s", arg2, math.floor(arg5), math.floor(arg6))
+    if not self.svgData[text] then
+        self.svgData[text] = {}
+        local var = 5
+        local text_1 = string.format("#%.2X%.2X%.2X", bitExtract(arg7, 16, 8), bitExtract(arg7, 8, 8), bitExtract(arg7, 0, 8))
+        local text_2 = string.format("<svg width=\"%s\" height=\"%s\"><rect x=\"0.5\" y=\"0.5\" rx=\"%s\" ry=\"%s\" width=\"%s\" height=\"%s\" fill=\"%s\" stroke=\"none\" /></svg>", arg5, arg6, var, var, arg5 - 1, arg6 - 1, text_1)
+        self.svgData[text].data = svgCreate(arg5, arg6, text_2)
+        self.svgData[text].alpha = bitExtract(arg7, 24, 8)
+    end
+    if arg7 then
+        local var = bitExtract(arg7, 24, 8)
+        if self.svgData[text].alpha ~= var then
+            self.svgData[text].alpha = var
+        end
+    end
+    if not self.svgData[text].data then
+        return
+    end
+    return dxDrawImage(arg3, arg4, arg5, arg6, self.svgData[text].data, 0, 0, 0, tocolor(255, 255, 255, self.svgData[text].alpha))
+end
+
+PhoneMessages.drawRoundedRect = var_7
+
+local function var_8(self)
+    local var_1 = self:cleanNum(self.phone.phoneNumber)
+    for k, v in ipairs(self.phone.messages) do
+        local var_2 = self:cleanNum(v.sender_number)
+        table.insert(var[var_2], v)
+    end
+    self.filteredChats = {}
+    local var_2 = utf8.lower((self.searchQuery or utf8.lower))
+    for k, v in pairs(self.groupedMessages) do
+        for k, v in ipairs(self.phone.contacts) do
+            if self:cleanNum(v.contact_number) == k then
+            end
+        end
+    end
+end
+
+PhoneMessages.groupData = var_8
+
+local function var_9(self, arg2, arg3, arg4, arg5, arg6)
+    local var = getKeyState("mouse1")
+    if var then
+        if not self.dragActive then
+            self.dragActive = true
+            self.dragTarget = nil
+            self.dragType = nil
+            if self.tab == "chats" then
+                for k, v in ipairs(self.filteredChats) do
+                    local var_5 = lockClient + (k - 1) * tripClient + self.scroll
+                        if getMouseRT(arg2, arg3, 0, var_5, arg6, tripClient) then
+                            self.dragTarget = v.number
+                            self.dragType = "chat"
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    local var_1 = self.dragCurrentX - self.dragStartX
+    local var_2 = math.abs(arg3 - (self.dragStartY or math.abs))
+    if self.dragType == "chat" then
+        if var_1 < -40 then
+            self.swipedChat = self.dragTarget
+        end
+        if 40 < var_1 then
+            self.swipedChat = nil
+        end
+        if self.swipedChat == self.dragTarget then
+            if arg6 - 80 < arg2 then
+                triggerServerEvent("phone:deleteChat", localPlayer, self.phone.phoneNumber, self.dragTarget)
+                self.swipedChat = nil
+            end
+            self.swipedChat = nil
+        end
+        self.activeChat = self.dragTarget
+        self.tab = "chatting"
+        self.scroll = 0
+        self.attachMenuOpen = false
+        self.replyingTo = nil
+        self.swipedChat = nil
+        self.searchActive = false
+        self.searchQuery = ""
+    end
+    if self.dragType == "msg" and 40 < var_1 then
+        self.replyingTo = self.dragTarget
+    end
+    self.dragActive = false
+    self.dragType = nil
+    self.dragTarget = nil
+end
+PhoneMessages.handleDragLogic = var_9
+
+local function var_10(self, arg2, arg3)
+    self:groupData()
+    local var = self.phone.screenW
+    local var_1 = self.phone.screenH
+    local var_2 = self.phone.menuFonts
+    self:handleDragLogic(arg2, arg3, lockClient, var_1, var)
+    if self.tab == "chats" then
+        dxDrawRectangle(0, 0, var, var_1, self.theme.bgDefault)
+        self:drawText("Sohbetler", 15, lockClient, var, lockClient + 35, self.theme.textDark, 1, var_2.sfBold22, "left", "center")
+        local var_7 = getMouseRT(arg2, arg3, var_5, var_6, tripClient, tripClient)
+        if var_7 then
+            local var_9 = "add_chat_btn"
+        end
+        self:drawRoundedRect("add_chat_btn", var_5, var_6, tripClient, tripClient, self.theme.waGreen, tripClient / 2)
+        self:drawText(decode_hex_literal("EF81A7"), var_5, var_6, var_5 + tripClient, var_6 + tripClient, self.theme.textLight, 1, var_2.iconSmall, "center", "center")
+        self:drawRoundedRect("search_bg", 15, var_8, var - 30, var_9, self.theme.hoverBg, 10)
+        self:drawText(decode_hex_literal("EF8082"), 25, var_8, 45, var_8 + var_9, self.theme.textGray, 1, var_2.iconSmall, "center", "center")
+        local var_10 = self.searchQuery
+        if self.searchActive then
+            if getTickCount() % 1000 < 500 then
+                local var_11 = var_10 .. "|"
+            end
+        end
+        self:drawText(var_10, 50, var_8, var - 20, var_8 + var_9, self.theme.textDark, 1, var_2.sfMedium2, "left", "center", true)
+        for k, v in ipairs(self.filteredChats) do
+            local var_15 = v.number
+            local onClientCharacter = v.name
+            local var_17 = v.msgs[#v.msgs]
+            local var_18 = var_13 + (k - 1) * var_14 + self.scroll
+                if self.dragActive then
+                    if self.dragTarget == var_15 then
+                        if self.dragType == "chat" then
+                        end
+                    end
+                end
+                if 0 < 0 then
+                    dxDrawRectangle(var + 0, var_18, -0, var_14, self.theme.waRed)
+                    self:drawText(decode_hex_literal("EF8BAD"), var - 50, var_18, var, var_18 + var_14, self.theme.textLight, 1, var_2.icon, "center", "center")
+                end
+                local onClientKey = getMouseRT(arg2, arg3, 0, var_18, var, var_14)
+                if onClientKey and 0 == 0 then
+                    self:drawRoundedRect("chats_hover_" .. k, 10, var_18 + 3, var - 20, 42, self.theme.hoverBg, 10)
+                end
+                self:drawRoundedRect("chats_av_" .. k, 15 + 0, var_18 + 8, 30, 30, self.theme.avatarBg, 15)
+                self:drawText(self:getInitials(onClientCharacter), 15 + 0, var_18 + 8, 45 + 0, var_18 + 35, self.theme.textLight, 1, var_2.sfMedium2, "center", "center")
+                self:drawText(onClientCharacter, 55 + 0, var_18 + 8, var - 60 + 0, var_18 + 24, self.theme.textDark, 1, var_2.sfBold8, "left", "center", true)
+                local var_20 = var_17.message_text
+                if string.match(var_20, decode_hex_literal("5E255B4B69C59F69255D3A20")) then
+                    local var_21 = "Kartvizit"
+                end
+                if string.match(var_20, "^%[LOCATION%]:") then
+                    local var_21 = "Konum"
+                end
+                if string.match(var_20, "^%[IBAN%]") then
+                    local var_21 = "IBAN"
+                end
+                self:drawText(var_20, 55 + 0, var_18 + 21, var - 20 + 0, var_18 + 42, self.theme.textGray, 1, var_2.sfMedium, "left", "center", true)
+                self:drawText((var_17.time or self.drawText), var - 50 + 0, var_18 + 6, var - 15 + 0, var_18 + 24, self.theme.textGray, 1, var_2.sfMedium7, "right", "center")
+                local var_25 = "right"
+                local var_26 = "center"
+                dxDrawLine(55 + 0, var_18 + 49, var - 15 + 0, var_18 + 49, self.theme.lineColor, 1)
+            end
+        end
+    end
+
+    if self.tab == "new_chat" then
+        dxDrawRectangle(0, 0, var, var_1, self.theme.bgDefault)
+        local tripClient = getMouseRT(arg2, arg3, 15, lockClient, 60, 35)
+        if tripClient then
+            local var_6 = "İptal"
+        end
+        self:drawText("İptal", 15, lockClient, 80, lockClient + 35, self.theme.waGreen, 1, var_2.sfMedium2, "left", "center")
+        self:drawText("Yeni Sohbet", 0, lockClient, var, lockClient + 35, self.theme.textDark, 1, var_2.sfBold2, "center", "center")
+        self:drawRoundedRect("search_bg_nc", 15, var_5, var - 30, var_6, self.theme.hoverBg, 10)
+        self:drawText(decode_hex_literal("EF8082"), 25, var_5, 45, var_5 + var_6, self.theme.textGray, 1, var_2.iconSmall, "center", "center")
+        local var_7 = self.searchQuery
+        if self.searchActive then
+            if getTickCount() % 1000 < 500 then
+                local var_8 = var_7 .. "|"
+            end
+        end
+        self:drawText(var_7, 50, var_5, var - 20, var_5 + var_6, self.theme.textDark, 1, var_2.sfMedium2, "left", "center", true)
+        local var_12 = utf8.lower((self.searchQuery or utf8.lower))
+        for k, v in ipairs(self.phone.contacts) do
+            table.insert(var_11, v)
+        end
+        for k, v in ipairs(var_11) do
+            local var_13 = var_10 + (k - 1) * 45 + self.scroll
+                local var_14 = getMouseRT(arg2, arg3, 10, var_13, var - 30, 40)
+                if var_14 then
+                    self:drawRoundedRect("ncHover_" .. k, 10, var_13, var - 30, 40, self.theme.hoverBg, 10)
+                end
+                self:drawRoundedRect("ncAv_" .. k, 15, var_13 + 5, 30, 30, self.theme.avatarBg, 15)
+                self:drawText(self:getInitials(v.contact_name), 6, var_13 - 8, 55, var_13 + 50, self.theme.textLight, 1, var_2.sfMedium2, "center", "center")
+                self:drawText(v.contact_name, 52, var_13 - 20, var - 25, var_13 + 60, self.theme.textDark, 1, var_2.sfBold8, "left", "center", true)
+                dxDrawLine(55, var_13 + 42, var - 25, var_13 + 42, self.theme.lineColor, 1)
+            end
+        end
+    end
+    if self.tab == "share_contact" then
+        dxDrawRectangle(0, 0, var, var_1, self.theme.bgDefault)
+        local tripClient = getMouseRT(arg2, arg3, 15, lockClient, 60, 35)
+        if tripClient then
+            local var_6 = "İptal"
+        end
+        self:drawText("İptal", 15, lockClient, 80, lockClient + 35, self.theme.waGreen, 1, var_2.sfMedium2, "left", "center")
+        self:drawText("Kişi Paylaş", 0, lockClient, var, lockClient + 35, self.theme.textDark, 1, var_2.sfBold2, "center", "center")
+        self:drawRoundedRect("search_bg_sc", 15, var_5, var - 30, var_6, self.theme.hoverBg, 10)
+        self:drawText(decode_hex_literal("EF8082"), 25, var_5, 45, var_5 + var_6, self.theme.textGray, 1, var_2.iconSmall, "center", "center")
+        local var_7 = self.searchQuery
+        if self.searchActive then
+            if getTickCount() % 1000 < 500 then
+                local var_8 = var_7 .. "|"
+            end
+        end
+        self:drawText(var_7, 50, var_5, var - 20, var_5 + var_6, self.theme.textDark, 1, var_2.sfMedium2, "left", "center", true)
+        local var_12 = utf8.lower((self.searchQuery or utf8.lower))
+        for k, v in ipairs(self.phone.contacts) do
+            table.insert(var_11, v)
+        end
+        for k, v in ipairs(var_11) do
+            local var_13 = var_10 + (k - 1) * 45 + self.scroll
+                local var_14 = getMouseRT(arg2, arg3, 10, var_13, var - 30, 40)
+                if var_14 then
+                    self:drawRoundedRect("scHover_" .. k, 10, var_13, var - 30, 40, self.theme.hoverBg, 10)
+                end
+                self:drawRoundedRect("scAv_" .. k, 15, var_13 + 5, 30, 30, self.theme.avatarBg, 15)
+                self:drawText(self:getInitials(v.contact_name), 6, var_13 - 8, 55, var_13 + 50, self.theme.textLight, 1, var_2.sfMedium2, "center", "center")
+                self:drawText(v.contact_name, 52, var_13 - 20, var - 25, var_13 + 60, self.theme.textDark, 1, var_2.sfBold8, "left", "center", true)
+                local var_18 = "left"
+                local onClientKey = "center"
+                dxDrawLine(55, var_13 + 42, var - 25, var_13 + 42, self.theme.lineColor, 1)
+            end
+        end
+    end
+    dxDrawRectangle(0, 0, var, var_1, self.theme.bgChat)
+    local var_6 = var_5 - 15 + self.scroll
+    local var_7 = getKeyState("mouse2")
+    local var_8 = "mouse2"
+    local flag = true
+    local flag_10 = true
+    local var_11 = var_9.message_text
+    if string.match(var_11, decode_hex_literal("5E255B4B69C59F69255D3A20")) then
+        if not value_13 then
+            local var_15 = "Bilinmeyen"
+        end
+    end
+    if string.match(var_11, "^%[LOCATION%]:") then
+    end
+    if string.match(var_11, "^%[IBAN%] ") then
+        local var_13 = string.match(var_11, "^%[IBAN%] (.*)")
+    end
+    local var_12 = var_2.sfMedium2
+    if not var_9.time then
+        local var_14 = "Şimdi"
+    end
+    local var_15 = dxGetTextWidth(var_11, 1, var_12)
+    local onClientCharacter = dxGetFontHeight(1, var_12)
+    local var_17 = math.ceil(var_15 / var_14)
+    if var_9.reply_data then
+    end
+    local onClientKey = math.min(var_15 + 24, var_14 + 24)
+        if self.dragActive then
+            if self.dragStartX then
+                local onClientResourceStop = getMouseRT(arg2, arg3, var_22, var_21, onClientKey, var_20)
+                if not self.dragType and onClientResourceStop then
+                    self.dragType = "msg"
+                end
+            end
+        end
+        if self.dragActive then
+            if self.dragTarget == var_9 then
+                if self.dragType == "msg" then
+                    local onClientResourceStop = math.max(0, math.min(60, self.dragCurrentX - self.dragStartX))
+                    if 20 < onClientResourceStop then
+                        dxDrawText("", var_22 - 30 + onClientResourceStop, var_21, var_22 + onClientResourceStop, var_21 + var_20, self.theme.textGray, 1, var_2.icon, "center", "center")
+                    end
+                end
+            end
+        end
+        local onClientResourceStop = getMouseRT(arg2, arg3, var_22 + 0, var_21, onClientKey, var_20)
+        if var_7 then
+            if not self.mouse2Down then
+                self.mouse2Down = true
+                self.contextMenu = { x = math.min(arg2, var - 120), y = var_21, msgId = var_9.id }
+            end
+        end
+        if not var_7 then
+            self.mouse2Down = false
+        end
+        if flag_10 then
+        end
+        if var_9.reply_data then
+            dxDrawRectangle(var_22 + 8 + 0, var_21 + 8, onClientKey - 16, 25, self.theme.hoverBg)
+            dxDrawRectangle(var_22 + 8 + 0, var_21 + 8, 3, 25, self.theme.waGreen)
+            local var_24 = var_9.reply_data
+            if string.match(var_24, decode_hex_literal("5E255B4B69C59F69255D3A20")) then
+                local var_25 = "Kartvizit"
+            end
+            if string.match(var_24, "^%[LOCATION%]:") then
+                local var_25 = "Konum"
+            end
+            if string.match(var_24, "^%[IBAN%] ") then
+                local var_25 = "IBAN"
+            end
+            self:drawText("Yanıt:", var_22 + 15 + 0, var_21 + 8, var_22 + onClientKey, var_21 + 20, self.theme.waGreen, 1, var_2.sfMedium6, "left", "top")
+            self:drawText(var_24, var_22 + 15 + 0, var_21 + 18, var_22 + onClientKey, var_21 + 30, self.theme.textGray, 0.90000000000000002, var_2.sfMedium6, "left", "top", true)
+        end
+        local var_24 = self.theme.textDark
+        if false and not flag_10 then
+            local var_25 = "center"
+            local onClientRender = var_26:gsub("%D", "")
+            if #onClientRender == 7 then
+                local text = string.format("%s %s %s", string.sub(onClientRender, 1, 3), string.sub(onClientRender, 4, 5), string.sub(onClientRender, 6, 7))
+            end
+            self:drawText("", var_22 + 65 + 0, var_21 + 14 + var_18, var_22 + onClientKey - 25 + 0, var_21 + 34 + var_18, var_24, 1, var_2.sfBold8, "left", "center", true)
+            self:drawText(var_26, var_22 + 65 + 0, var_21 + 28 + var_18, var_22 + onClientKey - 25 + 0, var_21 + 52 + var_18, self.theme.textGray, 1, var_2.sfMedium, "left", "center", true)
+            dxDrawLine(var_22 + 0, var_21 + 65 + var_18, var_22 + onClientKey + 0, var_21 + 65 + var_18, tocolor(0, 0, 0, 40), 1)
+            local var_28 = tocolor(0, 0, 0, 40)
+            for k, v in ipairs(self.phone.contacts) do
+                if self:cleanNum(v.contact_number) == self:cleanNum("") then
+                end
+            end
+            local var_29 = self.theme.waGreen
+            if false then
+                self:drawText("Mesaj", var_22 + 0, var_21 + 65 + var_18, var_22 + onClientKey + 0, var_21 + var_20, var_29, 1, var_2.sfMedium2, "center", "center")
+            end
+            self:drawText("Kişiyi Ekle", var_22 + 0, var_21 + 65 + var_18, var_22 + onClientKey / 2 + 0, var_21 + var_20, var_29, 1, var_2.sfMedium2, "center", "center")
+            dxDrawLine(var_22 + onClientKey / 2 + 0, var_21 + 65 + var_18, var_22 + onClientKey / 2 + 0, var_21 + var_20, tocolor(0, 0, 0, 40), 1)
+            self:drawText("Mesaj", var_22 + onClientKey / 2 + 0, var_21 + 65 + var_18, var_22 + onClientKey + 0, var_21 + var_20, var_29, 1, var_2.sfMedium2, "center", "center")
+            if flag then
+                self:drawText(decode_hex_literal("EF9583"), var_22 + onClientKey - 20 + 0, var_30, var_22 + onClientKey - 6 + 0, var_31, self.theme.waGreen, 0.80000000000000004, var_2.icon, "right", "bottom")
+            end
+            if flag then
+            end
+            self:drawText(var_9.time, var_22 + 0, var_30 + 2, var_22 + onClientKey - 8 + 0, var_31, self.theme.textGray, 1, var_2.sfMedium7, "right", "bottom")
+            local var_34 = "right"
+            local var_35 = "bottom"
+        end
+        if false and not flag_10 then
+            self:drawText(var_25, var_22 + 60 + 0, var_21 + 15 + var_18, var_22 + onClientKey - 10 + 0, var_21 + 35 + var_18, var_24, 1, var_2.sfBold8, "left", "center", true)
+            self:drawText("Konum paylaşıldı", var_22 + 60 + 0, var_21 + 30 + var_18, var_22 + onClientKey - 10 + 0, var_21 + 50 + var_18, var_24, 1, var_2.sfMedium, "left", "center", true)
+            dxDrawLine(var_22 + 0, var_21 + 57 + var_18, var_22 + onClientKey + 0, var_21 + 57 + var_18, tocolor(0, 0, 0, 40), 1)
+            self:drawText("Yol Tarifi Al", var_22 + 0, var_21 + 58 + var_18, var_22 + onClientKey + 0, var_21 + var_20, self.theme.waGreen, 1, var_2.sfMedium2, "center", "center")
+        end
+        if false and not flag_10 then
+            self:drawText("Banka IBAN", var_22 + 60 + 0, var_21 + 15 + var_18, var_22 + onClientKey - 10 + 0, var_21 + 35 + var_18, var_24, 1, var_2.sfBold8, "left", "center", true)
+            self:drawText("", var_22 + 60 + 0, var_21 + 30 + var_18, var_22 + onClientKey - 10 + 0, var_21 + 50 + var_18, var_24, 1, var_2.sfMedium, "left", "center", true)
+            dxDrawLine(var_22 + 0, var_21 + 57 + var_18, var_22 + onClientKey + 0, var_21 + 57 + var_18, tocolor(0, 0, 0, 40), 1)
+            self:drawText("IBAN Kopyala", var_22 + 0, var_21 + 58 + var_18, var_22 + onClientKey + 0, var_21 + var_20, self.theme.waGreen, 1, var_2.sfMedium2, "center", "center")
+        end
+        if flag then
+            local var_26 = self.theme.waGreen
+            self:drawText(decode_hex_literal("EF95A0"), var_22 + onClientKey - 20 + 0, var_21 + var_20 - 16, var_22 + onClientKey - 6 + 0, var_21 + var_20 - 4, var_26, 0.80000000000000004, var_2.icon, "right", "bottom")
+            local onClientRender = "bottom"
+        end
+        if flag then
+        end
+        local var_30 = tocolor(255, 255, 255, 255)
+        local var_32 = "right"
+        local var_33 = "bottom"
+    end
+    dxDrawRectangle(0, 0, var, lockClient + 45, self.theme.headerBg)
+    dxDrawLine(0, lockClient + 45, var, lockClient + 45, self.theme.lineColor, 1)
+    local var_22 = getMouseRT(arg2, arg3, 10, lockClient, 60, 35)
+    if var_22 then
+        local var_24 = decode_hex_literal("EF8484")
+    end
+    self:drawText(decode_hex_literal("EF8484"), 15, lockClient + 5, 30, lockClient + 40, self.theme.waGreen, 1, var_2.iconBig, "left", "center")
+    for k, v in ipairs(self.phone.contacts) do
+        if self:cleanNum(v.contact_number) == self.activeChat then
+        end
+    end
+    local var_24 = tostring(self.activeChat)
+    if var_24 == "" then
+        if 0 < #self.groupedMessages[self.activeChat] then
+            local var_26 = self.groupedMessages[self.activeChat][1]
+            local onClientRender = self:cleanNum(self.phone.phoneNumber)
+            local var_28 = self:cleanNum(var_26.sender_number)
+        end
+    end
+    self:drawRoundedRect("active_av_chat", 40, lockClient + 8, 30, 30, self.theme.avatarBg, 15)
+    self:drawText(self:getInitials(self.activeChat), 40, lockClient + 8, 70, lockClient + 38, self.theme.textLight, 1, var_2.sfMedium2, "center", "center")
+    self:drawText(self.activeChat, 80, lockClient - 5, var - 50, lockClient + 40, self.theme.textDark, 1, var_2.sfBold8, "left", "center", true)
+    self:drawText(var_24, 80, lockClient + 20, var - 50, lockClient + 45, self.theme.textGray, 1, var_2.sfMedium, "left", "center", true)
+    local var_26 = getMouseRT(arg2, arg3, var - 45, lockClient + 5, 35, 35)
+    if var_26 then
+        local var_28 = decode_hex_literal("EF8295")
+    end
+    self:drawText(decode_hex_literal("EF8295"), var - 40, lockClient + 5, var - 15, lockClient + 40, self.theme.waGreen, 1, var_2.icon, "right", "center")
+    if self.replyingTo then
+        dxDrawRectangle(0, onClientRender, var, tripClient, self.theme.hoverBg)
+        dxDrawRectangle(0, onClientRender, 4, tripClient, self.theme.waGreen)
+        self:drawText("Şuna yanıt veriliyor:", 15, onClientRender + 5, var, onClientRender + 20, self.theme.waGreen, 1, var_2.sfMedium, "left", "top")
+        local var_28 = self.replyingTo.message_text
+        if string.match(var_28, decode_hex_literal("5E255B4B69C59F69255D3A20")) then
+            local var_29 = "Kartvizit"
+        end
+        if string.match(var_28, "^%[LOCATION%]:") then
+            local var_29 = "Konum"
+        end
+        if string.match(var_28, "^%[IBAN%] ") then
+            local var_29 = "IBAN"
+        end
+        self:drawText(var_28, 15, onClientRender + 20, var - 30, onClientRender + 40, self.theme.textGray, 1, var_2.sfMedium2, "left", "top", true)
+        local var_29 = getMouseRT(arg2, arg3, var - 30, onClientRender + 10, 20, 20)
+        if var_29 then
+            local var_31 = decode_hex_literal("E29C96")
+        end
+        self:drawText(decode_hex_literal("E29C96"), var - 30, onClientRender, var - 10, onClientRender + tripClient, self.theme.textGray, 0.80000000000000004, var_2.sfMedium2, "center", "center")
+    end
+    dxDrawRectangle(0, var_5 + tripClient, var, 75, self.theme.headerBg)
+    dxDrawLine(0, var_5 + tripClient, var, var_5 + tripClient, self.theme.lineColor, 1)
+    local onClientRender = getMouseRT(arg2, arg3, 10, var_5 + tripClient + 15, 30, 30)
+    if onClientRender then
+        local var_29 = decode_hex_literal("EF81A7")
+    end
+    self:drawText(decode_hex_literal("EF81A7"), 10, var_5 + tripClient + 15, 40, var_5 + tripClient + 45, self.theme.waGreen, 1, var_2.icon, "center", "center")
+    self:drawRoundedRect("input_bg", 45, var_5 + tripClient + 12, var_28, 36, self.theme.inputBg, 18)
+    local var_29 = self.inputText
+    if self.editboxActive then
+        if getTickCount() % 1000 < 500 then
+            local var_30 = var_29 .. "|"
+        end
+    end
+    if self.inputText == "" then
+        if not self.editboxActive then
+            self:drawText("Mesaj yaz", 55, var_5 + tripClient + 12, 45 + var_28, var_5 + tripClient + 48, self.theme.textGray, 1, var_2.sfMedium2, "left", "center")
+        end
+    end
+    self:drawText(var_29, 55, var_5 + tripClient + 12, 35 + var_28, var_5 + tripClient + 48, self.theme.textDark, 1, var_2.sfMedium2, "left", "center", true)
+    if 0 < utf8.len(self.inputText) then
+        local var_33 = getMouseRT(arg2, arg3, var_31, var_32, var_30, var_30)
+        if var_33 then
+            local var_35 = "send_btn_svg"
+        end
+        self:drawRoundedRect("send_btn_svg", var_31, var_32, var_30, var_30, self.theme.waGreen, var_30 / 2)
+        self:drawText(decode_hex_literal("EF8798"), var_31 - 2, var_32, var_31 + var_30, var_32 + var_30, self.theme.textLight, 1, var_2.iconSmall, "center", "center")
+    end
+    self:drawText(decode_hex_literal("EF84B0"), var - 40, var_5 + tripClient + 15, var - 10, var_5 + tripClient + 45, self.theme.waGreen, 1, var_2.icon, "center", "center")
+    if self.contextMenu then
+        local var_32 = self.contextMenu.x
+        local var_33 = self.contextMenu.y - var_31
+        if var_33 < lockClient + 50 then
+            local var_34 = self.contextMenu.y + 30
+        end
+        self:drawRoundedRect("context_bg", var_32, var_33, var_30, var_31, tocolor(42, 57, 66, 250), 8)
+        local var_34 = getMouseRT(arg2, arg3, var_32, var_33, var_30, var_31)
+        if var_34 then
+            local var_36 = decode_hex_literal("F09F9791EFB88F204865726B657374656E2053696C")
+        end
+        self:drawText(decode_hex_literal("F09F9791EFB88F204865726B657374656E2053696C"), var_32 + 10, var_33, var_32 + var_30, var_33 + var_31, self.theme.textLight, 1, var_2.sfMedium2, "left", "center")
+    end
+    if self.attachMenuOpen then
+        self:drawRoundedRect("attach_panel_bg", var_32, var_33, var_30, var_31, tocolor(32, 44, 51, 250), 15)
+        var_35.id = "location"
+        var_35.icon = decode_hex_literal("EF8181")
+        var_35.name = "Konum"
+        var_35.color = tocolor(37, 211, 102, 255)
+        var_36.id = "contact"
+        var_36.icon = decode_hex_literal("EF8087")
+        var_36.name = "Kişi"
+        var_36.color = tocolor(52, 183, 241, 255)
+        var_37.id = "iban"
+        var_37.icon = decode_hex_literal("EF869C")
+        var_37.name = "IBAN"
+        var_37.color = tocolor(255, 126, 41, 255)
+        for k, v in ipairs(var_34) do
+            local var_42 = (k - 1) % 2
+            local var_43 = math.floor((k - 1) / 2)
+            local var_46 = getMouseRT(arg2, arg3, var_44, var_45, countChildElements, var_41)
+            if var_46 then
+                local var_48 = "att_btn_" .. k
+            end
+            self:drawRoundedRect("att_btn_" .. k, var_44, var_45, countChildElements, var_41, tocolor(20, 30, 36, 255), 12)
+            self:drawRoundedRect("att_icon_bg_" .. k, var_44 + 10, var_45 + 18, 30, 30, v.color, 20)
+            self:drawText(v.icon, var_44 + 1, var_45 + 14, var_44 + 50, var_45 + 52, self.theme.textLight, 1, var_2.icon, "center", "center")
+            self:drawText(v.name, var_44 + 45, var_45, var_44 + countChildElements, var_45 + var_41, self.theme.textDark, 1, var_2.sfMedium2, "left", "center")
+            local var_55 = "left"
+            local var_56 = "center"
+        end
+    end
+    self.ibanPanelY = self.ibanPanelY + (var_1 - self.ibanPanelY) * 0.14999999999999999
+    local var_31 = math.max(0, math.min(150, (var_1 - self.ibanPanelY) / 420 * 150))
+    dxDrawRectangle(0, 0, var, var_1, tocolor(0, 0, 0, var_31))
+    self:drawRoundedRect("iban_sheet_bg", 0, self.ibanPanelY, var, 600, tocolor(15, 15, 15, 255), 25)
+    self:drawRoundedRect("iban_sheet_pill", var / 2 - 25, self.ibanPanelY + 10, 50, 5, tocolor(60, 60, 60, 255), 2.5)
+    self:drawText("Kart Seç", 20, self.ibanPanelY + 25, var, self.ibanPanelY + 65, self.theme.textLight, 1, var_2.sfBold22, "left", "center")
+    local var_32 = getMouseRT(arg2, arg3, var - 45, self.ibanPanelY + 25, 30, 30)
+    if var_32 then
+        local var_34 = "iban_sheet_close"
+    end
+    self:drawRoundedRect("iban_sheet_close", var - 45, self.ibanPanelY + 25, 30, 30, tocolor(30, 30, 30, 255), 15)
+    if ModernBank then
+        local var_34 = "receivedCards"
+    end
+    if #var_34 == 0 then
+        self:drawText("Bankada kartınız bulunmuyor.", 0, var_33 + 50, var, var_33 + 100, self.theme.textGray, 1, var_2.sfMedium2, "center", "center")
+    end
+    if getMouseRT(arg2, arg3, 15, (self.waCardCurrentY[var_2.sfMedium2] or var_33 + (var_2.sfMedium2 - 1) * var_35), var_36, var_37) then
+    end
+    local var_39 = var_34[var_2.sfMedium2]
+    local countChildElements = var_33 + (var_2.sfMedium2 - 1) * var_35
+    self.waCardCurrentY[var_2.sfMedium2] = self.waCardCurrentY[var_2.sfMedium2] + (countChildElements - self.waCardCurrentY[var_2.sfMedium2]) * 0.14999999999999999
+    local var_41 = self.waCardCurrentY[var_2.sfMedium2]
+    if not var_39.color then
+        local var_42 = tocolor(35, 35, 40, 255)
+    end
+    local var_42 = bitExtract((var_39.textColor or tocolor(255, 255, 255, 255)), 16, 8)
+    local var_43 = bitExtract(var_39.textColor, 8, 8)
+    local var_44 = bitExtract(var_39.textColor, 0, 8)
+    self:drawRoundedRect("wa_bnk_crd_" .. var_2.sfMedium2, 15, var_41, var_36, var_37, var_39.color, 16)
+    self:drawText(var_39.type, 30, var_41 + 12, 100, var_41 + 32, var_39.textColor, 1, var_2.sfBold10, "left", "center")
+    local var_45 = tostring(var_39.balance)
+    self:drawText(decode_hex_literal("E282BA") .. var_45, 15, var_41 + 55, 15 + var_36 - 15, var_41 + 32, var_39.textColor, 1, var_2.sfBold10, "right", "center")
+    self:drawText(var_39.no, 30, var_41 + var_37 - 55, var_36, var_41 + var_37 - 35, var_39.textColor, 1, var_2.sfBold10, "left", "center")
+    local var_46 = getPlayerName(localPlayer):gsub("_", " ")
+end
+PhoneMessages.render = var_10
+
+local function var_11(self, arg2, arg3, arg4, arg5)
+    local var_1 = self.phone.screenW
+    if self.tab == "chats" then
+        if getMouseRT(arg4, arg5, tripClient, var_5, lockClient, lockClient) then
+            self.tab = "new_chat"
+            self.searchQuery = ""
+            self.searchActive = false
+        end
+        if getMouseRT(arg4, arg5, 15, var_6, var_1 - 30, 35) then
+            self.searchActive = true
+            guiSetInputEnabled(true)
+        end
+        self.searchActive = false
+        guiSetInputEnabled(false)
+    end
+    if self.tab == "new_chat" then
+        if getMouseRT(arg4, arg5, 15, var, 60, 35) then
+            self.tab = "chats"
+            self.searchQuery = ""
+            self.searchActive = false
+        end
+        if getMouseRT(arg4, arg5, 15, lockClient, var_1 - 30, tripClient) then
+            self.searchActive = true
+            guiSetInputEnabled(true)
+        end
+        self.searchActive = false
+        guiSetInputEnabled(false)
+        local var_6 = utf8.lower((self.searchQuery or utf8.lower))
+        for k, v in ipairs(self.phone.contacts) do
+            table.insert(var_5, v)
+        end
+        for k, v in ipairs(var_5) do
+            local var_8 = var_7 + (k - 1) * 45 + self.scroll
+                if getMouseRT(arg4, arg5, 10, var_8, var_1 - 30, 40) then
+                    self.activeChat = self:cleanNum(v.contact_number)
+                    self.tab = "chatting"
+                    self.scroll = 0
+                    self.attachMenuOpen = false
+                    self.searchQuery = ""
+                    self.searchActive = false
+                end
+            end
+        end
+    end
+
+    if self.tab == "share_contact" then
+        if getMouseRT(arg4, arg5, 15, var, 60, 35) then
+            self.tab = "chatting"
+            self.searchQuery = ""
+            self.searchActive = false
+        end
+        if getMouseRT(arg4, arg5, 15, lockClient, var_1 - 30, tripClient) then
+            self.searchActive = true
+            guiSetInputEnabled(true)
+        end
+        self.searchActive = false
+        guiSetInputEnabled(false)
+        local var_6 = utf8.lower((self.searchQuery or utf8.lower))
+        for k, v in ipairs(self.phone.contacts) do
+            table.insert(var_5, v)
+        end
+        for k, v in ipairs(var_5) do
+            local var_8 = var_7 + (k - 1) * 45 + self.scroll
+                if getMouseRT(arg4, arg5, 10, var_8, var_1 - 30, 40) then
+                    local var_9 = "[Kişi]: " .. v.contact_name .. ":" .. v.contact_number
+                    triggerServerEvent("phone:sendMessage", localPlayer, self.phone.phoneNumber, self.activeChat, var_9)
+                    self.tab = "chatting"
+                    self.scroll = 0
+                    self.searchQuery = ""
+                    self.searchActive = false
+                end
+            end
+        end
+    end
+    if self.ibanPanelOpen then
+        self.ibanPanelOpen = false
+        local var_10 = "[IBAN] " .. var_9.iban
+        triggerServerEvent("phone:sendMessage", localPlayer, self.phone.phoneNumber, self.activeChat, var_10)
+        self.ibanPanelOpen = false
+    end
+    local var_5 = tripClient - 15 + self.scroll
+    local var_6 = "mouse2"
+    local flag_8 = true
+    local var_9 = var_7.message_text
+    if string.match(var_9, decode_hex_literal("5E255B4B69C59F69255D3A20")) then
+    end
+    if string.match(var_9, "^%[LOCATION%]:") then
+        if value_10 and value_11 and value_12 then
+            local var_14 = tonumber(value_10)
+            local var_15 = tonumber(value_11)
+            local onClientCharacter = tonumber(value_12)
+        end
+    end
+    if string.match(var_9, "^%[IBAN%] ") then
+        local var_11 = string.match(var_9, "^%[IBAN%] (.*)")
+    end
+    local var_11 = dxGetTextWidth(var_9, 1, self.phone.menuFonts.sfMedium2)
+    local var_12 = dxGetFontHeight(1, self.phone.menuFonts.sfMedium2)
+    local var_13 = math.ceil(var_11 / var_10)
+    if var_7.reply_data then
+    end
+    local var_15 = math.min(var_11 + 24, var_10 + 24)
+        if false and not flag_8 then
+            for k, v in ipairs(self.phone.contacts) do
+                if self:cleanNum(v.contact_number) == self:cleanNum("") then
+                end
+            end
+            if false then
+                self.activeChat = self:cleanNum("")
+                self.scroll = 0
+            end
+            if getMouseRT(arg4, arg5, var_18, var_17 + 65 + var_14, var_15 / 2, 35) then
+                myPhone:switchScreen("contacts")
+                myPhone.contactsTab = "kisiler"
+                myPhone.addingContact = true
+                myPhone.isEditing = false
+                myPhone.addInputMode = "name"
+                myPhone.editboxActive = true
+                myPhone.newContactName = ""
+                myPhone.newContactNumber = ""
+                guiSetInputEnabled(true)
+            end
+            self.activeChat = self:cleanNum("")
+            self.scroll = 0
+        end
+        if false and not flag_8 then
+            if getMouseRT(arg4, arg5, var_18, var_17 + 58 + var_14, var_15, 20) then
+                local onClientKey = string.gsub("", "%D", "")
+                setClipboard(onClientKey)
+                myPhone:showIslandNotification("success", "Kopyalandı", "IBAN rakamları kopyalandı.", 3000)
+            end
+        end
+    end
+    if self.contextMenu then
+        local var_20 = self.contextMenu.x
+        local var_21 = self.contextMenu.y - onClientKey
+        if var_21 < var + 50 then
+            local var_22 = self.contextMenu.y + 30
+        end
+        if getMouseRT(arg4, arg5, var_20, var_21, var_18, onClientKey) then
+            triggerServerEvent("phone:deleteMessage", localPlayer, self.contextMenu.msgId)
+        end
+        self.contextMenu = nil
+    end
+    if self.attachMenuOpen then
+        if not getMouseRT(arg4, arg5, var_20, var_21, var_18, onClientKey) then
+            self.attachMenuOpen = false
+        end
+        local var_25 = math.floor((var_18 - 1) / 2)
+        if getMouseRT(arg4, arg5, var_26, onClientRender, var_22, onClientResourceStop) then
+            if var_18 == 1 then
+                local text = string.format("[LOCATION]:%f:%f:%f:%s", value_28, value_29, value_30, "Bilinmeyen Bölge")
+                triggerServerEvent("phone:sendMessage", localPlayer, self.phone.phoneNumber, self.activeChat, text)
+            end
+            if var_18 == 2 then
+                self.tab = "share_contact"
+                self.searchQuery = ""
+                self.searchActive = false
+                self.scroll = 0
+            end
+            if var_18 == 3 then
+                self.ibanPanelOpen = true
+                self.ibanPanelY = self.phone.screenH
+                self.waCardCurrentY = {}
+            end
+            self.attachMenuOpen = false
+        end
+    end
+    if getMouseRT(arg4, arg5, var_1 - 45, var + 5, 35, 35) then
+        triggerServerEvent("phone:startCall", localPlayer, self.phone.phoneNumber, self.activeChat)
+        if self.phone then
+            self.phone:switchScreen("call")
+        end
+        self.editboxActive = false
+        guiSetInputEnabled(false)
+    end
+    if getMouseRT(arg4, arg5, 10, var, 60, 35) then
+        self.tab = "chats"
+        self.editboxActive = false
+        self.replyingTo = nil
+        guiSetInputEnabled(false)
+    end
+    if self.replyingTo then
+        if getMouseRT(arg4, arg5, var_1 - 30, tripClient, 20, 20) then
+            self.replyingTo = nil
+        end
+    end
+    if getMouseRT(arg4, arg5, 10, tripClient + lockClient + 15, 30, 30) then
+        self.attachMenuOpen = true
+        self.editboxActive = false
+        guiSetInputEnabled(false)
+    end
+    if getMouseRT(arg4, arg5, 45, tripClient + lockClient + 12, var_1 - 90, 36) then
+        self.editboxActive = true
+        guiSetInputEnabled(true)
+    end
+    if 0 < utf8.len(self.inputText) then
+        if getMouseRT(arg4, arg5, var_1 - 40, tripClient + lockClient + 14, 32, 32) then
+            triggerServerEvent("phone:sendMessage", localPlayer, self.phone.phoneNumber, self.activeChat, self.inputText, nil)
+            self.inputText = ""
+            self.editboxActive = false
+            self.replyingTo = nil
+            guiSetInputEnabled(false)
+        end
+    end
+    self.editboxActive = false
+    guiSetInputEnabled(false)
+end
+PhoneMessages.handleClick = var_11
+local state_12 = nil
+
+local function sub_1002(arg1, arg2, arg3)
+    if not state_12 then
+        state_12 = PhoneMessages:new(arg1)
+    end
+    state_12:render(arg2, arg3)
+end
+
+renderMessagesApp = sub_1002
+
+local function sub_1003(arg1, arg2, arg3, arg4, arg5)
+    if not state_12 then
+        return
+    end
+    state_12:handleClick(arg2, arg3, arg4, arg5)
+end
+
+clickMessagesApp = sub_1003
+local var_15 = "onClientCharacter"
+
+local function onClientCharacter(arg1)
+    if not state_12 then
+        return
+    end
+    if not myPhone then
+        return
+    end
+    if not myPhone.isOpen then
+        return
+    end
+    if myPhone.currentScreen ~= "messages" then
+        return
+    end
+    if state_12.tab == "chatting" then
+        if state_12.editboxActive then
+            state_12.inputText = state_12.inputText .. arg1
+        end
+    end
+    if state_12.tab ~= "chats" then
+        if state_12.tab ~= "new_chat" then
+        end
+    end
+    if not state_12.searchActive then
+        return
+    end
+    if utf8.len(state_12.searchQuery) >= 30 then
+        return
+    end
+    state_12.searchQuery = state_12.searchQuery .. arg1
+end
+
+addEventHandler("onClientCharacter", root, onClientCharacter)
+local state_17 = nil
+local var_18 = "onClientKey"
+
+local function onClientKey(arg1, arg2)
+    if not state_12 then
+        return
+    end
+    if not myPhone then
+        return
+    end
+    if not myPhone.isOpen then
+        return
+    end
+    if myPhone.currentScreen ~= "messages" then
+        return
+    end
+    if arg1 == "backspace" then
+        if arg2 then
+            local function sub_1004()
+                if state_12.tab == "chatting" then
+                    if state_12.editboxActive then
+                        local var = utf8.len(state_12.inputText)
+                        state_12.inputText = utf8.sub(state_12.inputText, 1, var - 1)
+                    end
+                end
+                if state_12.tab ~= "chats" then
+                    if state_12.tab ~= "new_chat" then
+                    end
+                end
+                if not state_12.searchActive then
+                    return
+                end
+                local var = utf8.len(state_12.searchQuery)
+                if 0 >= var then
+                    return
+                end
+                state_12.searchQuery = utf8.sub(state_12.searchQuery, 1, var - 1)
+            end
+            sub_1004()
+            if isTimer(state_17) then
+                killTimer(state_17)
+            end
+            state_17 = setTimer(sub_1004, 100, 0)
+        end
+        killTimer(state_17)
+    end
+    if arg2 then
+        if arg1 ~= "enter" then
+        end
+        if state_12.tab == "chatting" then
+            if state_12.editboxActive then
+                if 0 < utf8.len(state_12.inputText) then
+                    if state_12:canSendMessage() then
+                        if state_12.replyingTo then
+                        end
+                        triggerServerEvent("phone:sendMessage", localPlayer, myPhone.phoneNumber, state_12.activeChat, state_12.inputText, nil)
+                        state_12.inputText = ""
+                        state_12.replyingTo = nil
+                    end
+                end
+                state_12.editboxActive = false
+                guiSetInputEnabled(false)
+            end
+        end
+        if state_12.tab ~= "chats" then
+            if state_12.tab ~= "new_chat" then
+            end
+        end
+        state_12.searchActive = false
+        guiSetInputEnabled(false)
+    end
+    if not arg2 then
+        return
+    end
+    if arg1 ~= "v" then
+        return
+    end
+    if not getKeyState("lctrl") then
+    end
+    local var = getClipboard()
+    if not var then
+        return
+    end
+    local var_1 = string.gsub(var, "[\r\n]", "")
+    if state_12.tab == "chatting" then
+        if state_12.editboxActive then
+            state_12.inputText = state_12.inputText .. var_1
+        end
+    end
+    if state_12.tab ~= "chats" then
+        if state_12.tab ~= "new_chat" then
+        end
+    end
+    if not state_12.searchActive then
+        return
+    end
+    if utf8.len(state_12.searchQuery .. var_1) > 30 then
+        return
+    end
+    state_12.searchQuery = state_12.searchQuery .. var_1
+end
+
+addEventHandler("onClientKey", root, onClientKey)
+
+local function sub_1005(arg1)
+    if not state_12 then
+        return
+    end
+    if not myPhone then
+        return
+    end
+    if not myPhone.isOpen then
+        return
+    end
+    if myPhone.currentScreen ~= "messages" then
+        return
+    end
+    if arg1 == "mouse_wheel_up" then
+    end
+    local var = -1
+    if state_12.tab == "chatting" then
+        if not state_12.ibanPanelOpen then
+            if var == 1 then
+                state_12.scroll = state_12.scroll + 45
+            end
+            state_12.scroll = math.max(0, state_12.scroll - 45)
+        end
+    end
+    if state_12.tab == "chatting" then
+        return
+    end
+    if var == 1 then
+        state_12.scroll = math.min(0, state_12.scroll + 45)
+    end
+    state_12.scroll = state_12.scroll - 45
+end
+
+addEventHandler("mouse_wheel_up", "down", sub_1005)
+addEventHandler("mouse_wheel_down", "down", sub_1005)
+
+local function sub_1006(arg1)
+    if not state_12 then
+        if myPhone then
+            state_12 = PhoneMessages:new(myPhone)
+        end
+    end
+    if not state_12 then
+        return
+    end
+    state_12.activeChat = state_12:cleanNum(arg1)
+    state_12.tab = "chatting"
+    state_12.scroll = 0
+end
+
+openWhatsAppChat = sub_1006
+local var_22 = "onClientResourceStop"
+
+local function onClientResourceStop(arg1)
+    local resourceName = getResourceName(arg1)
+    var_2[resourceName] = (var_2[resourceName] or 0) - 1
+end
+
+addEventHandler("onClientResourceStop", resourceRoot, onClientResourceStop)
+local var_24 = "home"
+local var_25 = ""
+local var_26 = "onClientRender"
+
+local function onClientRender()
+    if not myPhone then
+        return
+    end
+    if myPhone.currentScreen ~= "messages" then
+    end
+    if myPhone.isOpen then
+    end
+    if state_12 then
+        state_12.tab = "chats"
+        state_12.activeChat = nil
+        state_12.scroll = 0
+        state_12.inputText = ""
+        state_12.editboxActive = false
+        state_12.attachMenuOpen = false
+        state_12.searchQuery = ""
+        state_12.searchActive = false
+        state_12.replyingTo = nil
+        state_12.swipedChat = nil
+        state_12.contextMenu = nil
+        state_12.dragActive = false
+        state_12.ibanPanelOpen = false
+        guiSetInputEnabled(false)
+    end
+    var_24 = myPhone.currentScreen
+    var_25 = myPhone.phoneNumber
+end
+
+addEventHandler("onClientRender", root, onClientRender)

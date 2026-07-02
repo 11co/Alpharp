@@ -1,0 +1,1452 @@
+local function decode_hex_literal(hex)
+    return (hex:gsub("%x%x", function(byte)
+        return string.char(tonumber(byte, 16))
+    end))
+end
+
+-- Decompiled by Nexida.cc Decompiler
+-- https://discord.gg/Nexida
+
+SoygunArayuz = {}
+
+local function sub_1000(arg1, arg2)
+    while arg1 ~= 2 do
+        arg2 = arg2 + arg1
+        for _ = 1, 16 do
+            arg1 = arg1 / arg2
+            arg2 = arg2 + arg1 * 2
+        end
+        arg1 = arg1 / arg2
+        arg2 = arg2 + arg1
+    end
+    return arg2
+end
+
+SoygunArayuz.__index = SoygunArayuz
+local screenX, screenY = guiGetScreenSize()
+if not exports.gold_library:getFont("sf-medium", 10) then
+    local var_1 = "default-bold"
+end
+if not exports.gold_library:getFont("sf-bold", 12) then
+    local var_1 = "default-bold"
+end
+if not exports.gold_library:getFont("sf-bold", 17) then
+    local var_1 = "default-bold"
+end
+if not exports.gold_library:getFont("sf-medium", 11) then
+    local var_1 = "default-bold"
+end
+if not exports.gold_library:getFont("sf-medium", 9) then
+    local var_1 = "default"
+end
+if not exports.gold_library:getFont("FontAwesome", 10) then
+    local var_1 = "default"
+end
+local var_1 = {
+    lock = decode_hex_literal("EF80A3"),
+    unlock = decode_hex_literal("EF829C"),
+    eyeSlash = decode_hex_literal("EF81B0"),
+    eye = decode_hex_literal("EF81AE"),
+    drag = decode_hex_literal("EF82B2"),
+}
+
+local function var_2(arg1, arg2)
+    return true
+end
+
+local lockClient = exports.gold_library:getFont("sf-bold", 12)
+local tripClient = exports.gold_library:getFont("sf-medium", 9)
+
+local function var_5(arg1, arg2, arg3)
+    local var = arg2 + math.sin(getTickCount() / 200) * 5
+    if fileExists("key.png") then
+        dxDrawImage(arg1 - 15, var - 35, 30, 30, "key.png")
+    end
+    if type(rectangle) == "function" then
+        rectangle(arg1 - 15, var - 35, 30, 30, tocolor(180, 180, 180, 255), {
+        0.20000000000000001,
+        0.20000000000000001,
+        0.20000000000000001,
+        0.20000000000000001,
+    })
+        local var_1 = 0.20000000000000001
+    end
+    dxDrawRectangle(arg1 - 15, var - 35, 30, 30, tocolor(180, 180, 180, 255))
+    dxDrawText("E", arg1 - 15, var - 35, arg1 + 15, var - 5, tocolor(10, 10, 10, 255), 1, lockClient, "center", "center")
+    dxDrawText(arg3, arg1 + 1, var + 1, arg1 + 1, var + 21, tocolor(0, 0, 0, 150), 1, tripClient, "center", "center")
+    dxDrawText(arg3, arg1, var, arg1, var + 20, tocolor(255, 255, 255, 255), 1, tripClient, "center", "center")
+end
+
+local function var_6(arg1)
+    local var_1 = setmetatable({}, SoygunArayuz)
+    var_1.guncelLobby = nil
+    var_1.yakindakiOyuncular = {}
+    var_1.lobbyAktif = false
+    var_1.davetRol = ""
+    var_1.davetLider = nil
+    var_1.davetAktif = false
+    var_1.iptalPaneliAktif = false
+    var_1.kasaGirilenSifre = ""
+    var_1.kasaDogruSifre = ""
+    var_1.kasaSifreler = {}
+    var_1.kasaAktif = false
+    var_1.kriptoMevcutAdim = 1
+    var_1.kriptoSifreDizisi = {}
+    var_1.kriptoYuzde = 0
+    var_1.kriptoAktif = false
+    var_1.matrixLines = {}
+    var_1.kriptoHataEfekti = 0
+    var_1.tabletH = 320
+    var_1.tabletW = 450
+    var_1.tabletY = (screenY - var_1.tabletH) / 2
+    var_1.tabletX = screenX - var_1.tabletW - 30
+    var_1.kapiTuru = ""
+    var_1.nodeSolved = false
+    var_1.nodeGrid = {}
+    var_1.keypadAktif = false
+    var_1.kasaKilitHedefZaman = 0
+    var_1.kasaObje = nil
+    var_1.uiAktif = false
+    var_1.polisGeldiMi = false
+    var_1.soygunDurumu = "beklemede"
+    var_1.kapiObje = nil
+    var_1.keypad3DAktif = false
+    var_1.kasiyerPed = nil
+    var_1.pedUiAktif = false
+    var_1.rehineOyuncu = nil
+    var_1.rehineElement = nil
+    var_1.rehineVeri = { kelepceli = false, cuvalli = false, surukleyen = nil }
+    var_1.ekipIsimleri = nil
+    var_1.ekipListesiAktif = false
+end
+
+SoygunArayuz.yeni = var_6
+
+local function var_7(self)
+    if self.keypad3DAktif then
+        if isElement(self.kapiObje) then
+            if not self.keypadAktif then
+                if self.kapiTuru == "giris" then
+                end
+                if self.kapiTuru == "kacis" then
+                    if self.soygunDurumu == "kacis_bekleniyor" then
+                        if self.kapiTuru == "kacis" then
+                        end
+                        local var = SoygunConfig.GirisKapi
+                        local value_1, value_2, value_3 = getElementPosition(localPlayer)
+                        if getDistanceBetweenPoints3D(value_1, value_2, value_3, var.textX, var.textY, var.textZ) < 3.5 then
+                            return triggerServerEvent("soygun:kapiEtkilesimIstek", localPlayer, self.kapiTuru)
+                        end
+                    end
+                end
+            end
+        end
+    end
+    if self.uiAktif then
+        if isElement(self.kasaObje) then
+            if self.soygunDurumu == "kapi_acildi" then
+                if not self.kasaAktif then
+                    local value_1, value_2, value_3 = getElementPosition(localPlayer)
+                    if getDistanceBetweenPoints3D(value_1, value_2, value_3, SoygunConfig.Kasa.x, SoygunConfig.Kasa.y, SoygunConfig.Kasa.textZ) < 3.5 then
+                        return triggerServerEvent("soygun:kasaEtkilesim", localPlayer)
+                    end
+                end
+            end
+        end
+    end
+    if not self.pedUiAktif then
+        return
+    end
+    if not isElement(self.kasiyerPed) then
+        return
+    end
+    if self.soygunDurumu ~= "beklemede" then
+        return
+    end
+    local value_1, value_2, value_3 = getElementPosition(localPlayer)
+    local value_4, value_5, value_6 = getElementPosition(self.kasiyerPed)
+    if getDistanceBetweenPoints3D(value_1, value_2, value_3, value_4, value_5, value_6) >= 3.5 then
+        return
+    end
+    triggerServerEvent("soygun:kasiyerTehdit", localPlayer)
+end
+
+SoygunArayuz.eTusuEtkilesim = var_7
+
+local function var_8(self)
+    if not self.pedUiAktif then
+        return
+    end
+    if not isElement(self.kasiyerPed) then
+        return
+    end
+    if self.soygunDurumu ~= "beklemede" then
+        return
+    end
+    local value_1, value_2, value_3 = getElementPosition(localPlayer)
+    local value_4, value_5, value_6 = getElementPosition(self.kasiyerPed)
+    if getDistanceBetweenPoints3D(value_1, value_2, value_3, value_4, value_5, value_6) >= 3.5 then
+        return
+    end
+    self.pedUiAktif = false
+    removeEventHandler("onClientRender", root, self.pedRenderFunc)
+end
+
+SoygunArayuz.xTusuEtkilesim = var_8
+
+local function var_9(self, arg2, arg3)
+    self.ekipListesiAktif = arg2
+    self.ekipIsimleri = arg3
+    if arg2 then
+        removeEventHandler("onClientRender", root, self.ekipListesiRenderFunc)
+        addEventHandler("onClientRender", root, self.ekipListesiRenderFunc)
+    end
+    removeEventHandler("onClientRender", root, self.ekipListesiRenderFunc)
+end
+
+SoygunArayuz.ekipListesiGuncelle = var_9
+
+local function var_10(self)
+    local tripClient = (screenY - 40 + var * 22) / 2
+    dxDrawRectangle(lockClient, tripClient, var_1, var_2, tocolor(10, 10, 10, 200))
+    dxDrawLine(lockClient, tripClient, lockClient + var_1, tripClient, tocolor(180, 180, 180, 200), 2)
+end
+
+SoygunArayuz.renderEkipListesi = var_10
+
+SoygunArayuz.iptalPaneliGoster = function(self)
+    if self.iptalPaneliAktif then
+        return
+    end
+    self.iptalPaneliAktif = true
+    showCursor(true)
+    addEventHandler("onClientRender", root, self.iptalRenderFunc)
+    addEventHandler("onClientClick", root, self.iptalTiklaFunc)
+end
+
+local function var_11(arg1)
+    if not arg1.iptalPaneliAktif then
+        return
+    end
+    local var = 350
+    local var_1 = 160
+    local var_2 = (screenX - 350) / 2
+    local lockClient = (screenY - 160) / 2
+    if type(rectangle) == "function" then
+        rectangle(var_2, lockClient, var, var_1, tocolor(15, 15, 15, 240), {
+        0.20000000000000001,
+        0.20000000000000001,
+        0.20000000000000001,
+        0.20000000000000001,
+    })
+        local tripClient = 0.20000000000000001
+    end
+    dxDrawRectangle(var_2, lockClient, var, var_1, tocolor(15, 15, 15, 240))
+    dxDrawLine(var_2, lockClient, var_2 + var, lockClient, tocolor(255, 50, 50, 200), 2)
+    dxDrawText("OPERASYONU İPTAL ET", var_2, lockClient + 10, var_2 + var, lockClient + 40, tocolor(255, 50, 50, 255), 1, lockClient, "center", "center")
+    dxDrawText("Aktif soygunu iptal etmek istiyor musun?\nRehine serbest kalacak ve her şey sıfırlanacak.", var_2, lockClient + 40, var_2 + var, lockClient + 90, tocolor(200, 200, 200, 255), 1, tripClient, "center", "center")
+    if value_4 and value_5 then
+        local value_4, value_5 = getCursorPosition()
+    end
+    local value_4, value_5 = getCursorPosition()
+    local var_6 = 120
+    local var_7 = 35
+    local var_8 = var_2 + 40
+    local var_9 = lockClient + 105
+    local var_10 = var_2 + var - 120 - 40
+    if var_8 < value_4 then
+        if value_4 < var_8 + var_6 then
+            if var_9 < value_5 then
+            end
+        end
+    end
+    if var_10 < value_4 then
+        if value_4 < var_10 + var_6 then
+            if var_9 < value_5 then
+            end
+        end
+    end
+    local flag = true
+    local flag_11 = true
+    if type(rectangle) == "function" then
+        if flag then
+        end
+        rectangle(var_8, var_9, var_6, var_7, tocolor(150, 30, 30, 200), {
+        0.20000000000000001,
+        0.20000000000000001,
+        0.20000000000000001,
+        0.20000000000000001,
+    })
+        if flag_11 then
+        end
+        rectangle(var_10, var_9, var_6, var_7, tocolor(30, 30, 30, 200), {
+        0.20000000000000001,
+        0.20000000000000001,
+        0.20000000000000001,
+        0.20000000000000001,
+    })
+    end
+    dxDrawText("EVET, İPTAL ET", var_8, var_9, var_8 + var_6, var_9 + var_7, tocolor(255, 255, 255, 255), 1, tripClient, "center", "center")
+    dxDrawText("Vazgeç", var_10, var_9, var_10 + var_6, var_9 + var_7, tocolor(255, 255, 255, 255), 1, tripClient, "center", "center")
+end
+
+SoygunArayuz.renderIptalPaneli = var_11
+
+local function var_12(self, arg2, arg3)
+    if arg3 ~= "down" then
+        return
+    end
+    if arg2 ~= "left" then
+        return
+    end
+    if not self.iptalPaneliAktif then
+        return
+    end
+    if not value_1 then
+        return
+    end
+    if not value_2 then
+        return
+    end
+    local value_1, value_2 = getCursorPosition()
+    local var = 350
+    local lockClient = (screenX - 350) / 2
+    local tripClient = (screenY - 160) / 2
+    local var_5 = 120
+    local var_6 = 35
+    local var_7 = lockClient + 40
+    local var_8 = tripClient + 105
+    local var_9 = lockClient + var - 120 - 40
+    if var_7 < value_1 then
+        if value_1 < var_7 + var_5 and var_8 < value_2 then
+            if value_2 < var_8 + var_6 then
+                triggerServerEvent("soygun:sistemiIptalEt", localPlayer)
+                self:iptalKapat()
+            end
+        end
+    end
+    if var_9 >= value_1 then
+        return
+    end
+    if value_1 >= var_9 + var_5 then
+        return
+    end
+    if var_8 >= value_2 then
+        return
+    end
+    if value_2 >= var_8 + var_6 then
+        return
+    end
+    self:iptalKapat()
+end
+
+SoygunArayuz.iptalTikla = var_12
+
+SoygunArayuz.iptalKapat = function(self)
+    self.iptalPaneliAktif = false
+    showCursor(false)
+    removeEventHandler("onClientRender", root, self.iptalRenderFunc)
+    removeEventHandler("onClientClick", root, self.iptalTiklaFunc)
+end
+
+SoygunArayuz.lobiAc = function(self, arg2, arg3)
+    self.guncelLobby = arg3
+    self.yakindakiOyuncular = {}
+    if self.lobbyAktif then
+        return
+    end
+    self.lobbyAktif = true
+    showCursor(true)
+    addEventHandler("onClientRender", root, self.lobbyRenderFunc)
+    addEventHandler("onClientClick", root, self.lobbyTiklaFunc)
+end
+
+local var_13 = exports.gold_library:getFont("sf-medium", 11)
+
+local function var_14(self)
+    local var_2 = (screenX - 550) / 2
+    local lockClient = (screenY - 360) / 2
+    dxDrawRectangle(var_2, lockClient, var, var_1, tocolor(15, 15, 15, 230))
+    local var_6 = "Soygun yapabilmek için " .. tripClient .. " soyguncuya ihtiyacınız var."
+    for k, v in ipairs(self.yakindakiOyuncular) do
+    end
+    dxDrawLine(var_2 + 280, lockClient + 75, var_2 + 280, lockClient + var_1 - 60, tocolor(200, 200, 200, 100), 1)
+    if 0 < var_5 then
+        local var_15 = "0"
+    end
+    local flag = true
+    if var_19 < value_7 then
+        if value_7 < var_19 + var_15 then
+            if var_20 < value_8 then
+            end
+        end
+    end
+    local var_23 = tocolor(50, 50, 50, 200)
+    if type(rectangle) == "function" then
+        rectangle(var_17, var_18, var_15, var_16, var_23, {
+        0.20000000000000001,
+        0.20000000000000001,
+        0.20000000000000001,
+        0.20000000000000001,
+    })
+    end
+    if flag then
+        local var_24 = "Onayla & Başlat"
+    end
+end
+
+SoygunArayuz.renderLobby = var_14
+
+local function var_15(self, arg2, arg3)
+    local tripClient = (screenX - 550) / 2
+    local var_5 = (screenY - 360) / 2
+    for k, v in ipairs(self.yakindakiOyuncular) do
+        if v.element ~= localPlayer then
+            if var_7 < value_1 then
+                    if value_2 < var_6 + 22 then
+                        triggerServerEvent("soygun:davetGonder", localPlayer, v.element, "soyguncu")
+                    end
+                end
+            end
+            if SoygunConfig then
+                if 0 < SoygunConfig.GerekliRehine and var_9 < value_1 then
+                        if value_2 < var_6 + 22 then
+                            triggerServerEvent("soygun:davetGonder", localPlayer, v.element, "rehine")
+                        end
+                    end
+                end
+            end
+        end
+
+    end
+    if var_9 < value_1 then
+            if value_2 < var_10 + var_8 then
+                triggerServerEvent("soygun:ekibiOnayla", localPlayer)
+                self:lobbyKapat()
+            end
+        end
+    end
+    triggerServerEvent("soygun:sistemiIptalEt", localPlayer)
+    self:lobbyKapat()
+end
+SoygunArayuz.lobbyTikla = var_15
+
+SoygunArayuz.lobbyKapat = function(self)
+    self.lobbyAktif = false
+    showCursor(false)
+    removeEventHandler("onClientRender", root, self.lobbyRenderFunc)
+    removeEventHandler("onClientClick", root, self.lobbyTiklaFunc)
+end
+
+SoygunArayuz.davetAc = function(self, arg2, arg3)
+    self.davetLider = arg2
+    self.davetRol = arg3
+    if self.davetAktif then
+        return
+    end
+    self.davetAktif = true
+    showCursor(true)
+    addEventHandler("onClientRender", root, self.davetRenderFunc)
+    addEventHandler("onClientClick", root, self.davetTiklaFunc)
+end
+
+local function var_16(self)
+    if not self.davetAktif then
+        return
+    end
+    local var = 300
+    local var_1 = 140
+    local var_2 = (screenX - 300) / 2
+    local lockClient = (screenY - 140) / 2
+    if type(rectangle) == "function" then
+        rectangle(var_2, lockClient, var, var_1, tocolor(15, 15, 15, 240), {
+        0.20000000000000001,
+        0.20000000000000001,
+        0.20000000000000001,
+        0.20000000000000001,
+    })
+    end
+    dxDrawText("SOYGUN DAVETİ", var_2, lockClient + 25, var_2 + var, lockClient + 30, tocolor(180, 180, 180, 255), 1, var_13, "center", "center")
+    local tripClient = tocolor(180, 180, 180, 255)
+    local var_5 = 1
+    local var_6 = "center"
+    local var_7 = "center"
+    dxDrawText(string.format("%s seni ekibe\n%s olarak davet ediyor.", getPlayerName(self.davetLider), string.upper(self.davetRol)), var_2, lockClient + 40, var_2 + var, lockClient + 80, tocolor(200, 200, 200, 255), 1, tripClient, "center", "center")
+    if value_8 and value_9 then
+        local value_8, value_9 = getCursorPosition()
+    end
+    local value_8, value_9 = getCursorPosition()
+    local var_10 = 100
+    local var_11 = 30
+    local var_12 = var_2 + 30
+    local var_13 = lockClient + 90
+    local var_14 = var_2 + var - 100 - 30
+    if var_12 < value_8 then
+        if value_8 < var_12 + var_10 then
+            if var_13 < value_9 then
+            end
+        end
+    end
+    if var_14 < value_8 then
+        if value_8 < var_14 + var_10 then
+            if var_13 < value_9 then
+            end
+        end
+    end
+    local flag = true
+    local flag_15 = true
+    if type(rectangle) == "function" then
+        if flag then
+        end
+        rectangle(var_12, var_13, var_10, var_11, tocolor(0, 150, 50, 200), {
+        0.20000000000000001,
+        0.20000000000000001,
+        0.20000000000000001,
+        0.20000000000000001,
+    })
+        if flag_15 then
+        end
+        rectangle(var_14, var_13, var_10, var_11, tocolor(150, 30, 30, 200), {
+        0.20000000000000001,
+        0.20000000000000001,
+        0.20000000000000001,
+        0.20000000000000001,
+    })
+    end
+    dxDrawText("Kabul Et", var_12, var_13, var_12 + var_10, var_13 + var_11, tocolor(255, 255, 255, 255), 1, tripClient, "center", "center")
+    dxDrawText("Reddet", var_14, var_13, var_14 + var_10, var_13 + var_11, tocolor(255, 255, 255, 255), 1, tripClient, "center", "center")
+end
+
+SoygunArayuz.renderDavetPopup = var_16
+
+local function var_17(self, arg2, arg3)
+    if arg3 ~= "down" then
+        return
+    end
+    if arg2 ~= "left" then
+        return
+    end
+    if not self.davetAktif then
+        return
+    end
+    if not value_1 then
+        return
+    end
+    if not value_2 then
+        return
+    end
+    local value_1, value_2 = getCursorPosition()
+    local var = 300
+    local lockClient = (screenX - 300) / 2
+    local tripClient = (screenY - 140) / 2
+    local var_5 = 100
+    local var_6 = 30
+    local var_7 = lockClient + 30
+    local var_8 = tripClient + 90
+    local var_9 = lockClient + var - 100 - 30
+    if var_7 < value_1 then
+        if value_1 < var_7 + var_5 and var_8 < value_2 then
+            if value_2 < var_8 + var_6 then
+                triggerServerEvent("soygun:davetCevap", localPlayer, true, self.davetRol)
+                self:davetKapat()
+            end
+        end
+    end
+    if var_9 >= value_1 then
+        return
+    end
+    if value_1 >= var_9 + var_5 then
+        return
+    end
+    if var_8 >= value_2 then
+        return
+    end
+    if value_2 >= var_8 + var_6 then
+        return
+    end
+    triggerServerEvent("soygun:davetCevap", localPlayer, false, self.davetRol)
+    self:davetKapat()
+end
+
+SoygunArayuz.davetTikla = var_17
+
+SoygunArayuz.davetKapat = function(self)
+    self.davetAktif = false
+    showCursor(false)
+    removeEventHandler("onClientRender", root, self.davetRenderFunc)
+    removeEventHandler("onClientClick", root, self.davetTiklaFunc)
+end
+
+local var_18 = exports.gold_library:getFont("FontAwesome", 10)
+
+local function var_19(self)
+    local var = self.rehineVeri
+    if var.kelepceli then
+        local var_16 = { id = "kelepce" }
+    end
+    if var.kelepceli then
+        local var_16 = { id = "kelepce", text = "Kelepçele" }
+    end
+    if var.cuvalli then
+        local var_16 = { id = "kelepce", text = "Kelepçele", icon = var_1.lock }
+        local var_17 = { id = "cuval" }
+    end
+    if var.cuvalli then
+        local var_16 = { id = "kelepce", text = "Kelepçele", icon = var_1.lock }
+        local var_17 = { id = "cuval", text = "Çuval Geçir" }
+    end
+    if isElement(var.surukleyen) then
+        if var.surukleyen == localPlayer then
+            local var_16 = { id = "kelepce", text = "Kelepçele", icon = var_1.lock }
+            local var_17 = { id = "cuval", text = "Çuval Geçir", icon = var_1.eyeSlash }
+            local var_18 = { id = "surukle" }
+        end
+        local var_16 = { id = "kelepce", text = "Kelepçele", icon = var_1.lock }
+        local var_17 = { id = "cuval", text = "Çuval Geçir", icon = var_1.eyeSlash }
+        local var_18 = { id = "surukle" }
+    end
+    for k, v in ipairs(var_15) do
+        local var_18 = var_14 + (k - 1) * (var_12 + var_13)
+        local flag = true
+        if flag then
+            local var_20 = tocolor(15, 15, 15, 210)
+        end
+        local var_20 = tocolor(15, 15, 15, 210)
+        local var_21 = tocolor(255, 255, 255, 255)
+        if type(rectangle) == "function" then
+            rectangle(var_19, var_18, var_11, var_12, var_20, {
+            0.20000000000000001,
+            0.20000000000000001,
+            0.20000000000000001,
+            0.20000000000000001,
+        })
+        end
+        dxDrawRectangle(var_19, var_18, var_11, var_12, var_20)
+        dxDrawText(v.text, var_19 + 35, var_18, var_19 + var_11, var_18 + var_12, var_21, 1, tripClient, "left", "center")
+    end
+end
+
+SoygunArayuz.renderRehineUI = var_19
+
+local function var_20(self, arg2, arg3)
+    for k, v in ipairs({ "kelepce", "cuval", "surukle" }) do
+        if value_7 - var / 2 < value_9 then
+            if value_9 < value_7 - var / 2 + var and var_13 + (k - 1) * (var_11 + var_12) < value_10 then
+                if value_10 < var_13 + (k - 1) * (var_11 + var_12) + var_11 then
+                    triggerServerEvent("soygun:rehineIslem", localPlayer, v)
+                end
+            end
+        end
+    end
+end
+
+SoygunArayuz.rehineTikla = var_20
+local var_21 = {
+    [1] = { 10, 5 },
+    [2] = {
+        3,
+        6,
+        12,
+        9,
+    },
+}
+
+local function var_22(self)
+    -- Nexida: synthetic fallback, structured recovery was partial
+    -- recovered strings: "keypadAktif", "math", "randomseed", "getTickCount", "nodeSolved", "nodeGrid"
+    math.randomseed(getTickCount())
+    self.nodeGrid = {}
+    self.nodeSolved = false
+    self.keypadAktif = true
+    self.endRow = math.random(1, 4)
+    self.startRow = math.random(1, 4)
+    if r6 < 5 then
+        local var_2 = math.random(1, 4)
+    end
+    if math.random(1, 2) == 1 then
+        local tripClient = { type = math.random(1, 2) }
+    end
+    for k, v in ipairs(var) do
+        if not var[k - 1] then
+            local lockClient = { v[1] - 1, v[2] }
+        end
+        if not var[k + 1] then
+            local lockClient = var[k - 1]
+            local tripClient = { v[1] + 1, v[2] }
+        end
+        local lockClient = v[1] - var[k - 1][1]
+        local tripClient = v[2] - var[k - 1][2]
+        local var_5 = var[k + 1][1] - v[1]
+        local var_6 = var[k + 1][2] - v[2]
+        if var_7 == 1 then
+            local var_8 = self.nodeGrid[v[1]][v[2]]
+        end
+        self.nodeGrid[v[1]][v[2]].state = math.random(1, 4)
+    end
+    self:updateNodePower()
+    showCursor(true)
+    addEventHandler("onClientRender", root, self.keypadRenderFunc)
+    addEventHandler("onClientClick", root, self.nodeTiklaFunc)
+end
+
+SoygunArayuz.kapiMinigameBaslat = var_22
+
+local function sub_1001(self)
+    self.nodeSolved = false
+    local function var_1(arg1, arg2)
+        if arg1 < 1 then
+            return
+        end
+        if 5 < arg1 then
+            return
+        end
+        if arg2 < 1 then
+            return
+        end
+        if 4 < arg2 then
+            return
+        end
+        if self.nodeGrid[arg1][arg2].powered then
+            return
+        end
+        self.nodeGrid[arg1][arg2].powered = true
+        local var = var_21[self.nodeGrid[arg1][arg2].type][self.nodeGrid[arg1][arg2].state]
+        if var_2(var, 1) and 1 < arg2 then
+            if var_2(var_21[self.nodeGrid[arg1][arg2 - 1].type][self.nodeGrid[arg1][arg2 - 1].state], 4) then
+                var(arg1, arg2 - 1)
+            end
+        end
+        if var_2(var, 2) then
+            if arg1 == 5 then
+                if arg2 == self.endRow then
+                    self.nodeSolved = true
+                end
+            end
+            if arg1 < 5 then
+                if var_2(var_21[self.nodeGrid[arg1 + 1][arg2].type][self.nodeGrid[arg1 + 1][arg2].state], 8) then
+                    var(arg1 + 1, arg2)
+                end
+            end
+        end
+        if var_2(var, 4) and arg2 < 4 then
+            if var_2(var_21[self.nodeGrid[arg1][arg2 + 1].type][self.nodeGrid[arg1][arg2 + 1].state], 1) then
+                var(arg1, arg2 + 1)
+            end
+        end
+        if not var_2(var, 8) then
+            return
+        end
+        if 1 >= arg1 then
+            return
+        end
+        if not var_2(var_21[self.nodeGrid[arg1 - 1][arg2].type][self.nodeGrid[arg1 - 1][arg2].state], 2) then
+            return
+        end
+        var(arg1 - 1, arg2)
+    end
+    if var_2(var_21[self.nodeGrid[1][self.startRow].type][self.nodeGrid[1][self.startRow].state], 8) then
+        var_1(1, self.startRow)
+    end
+    playSoundFrontEnd(12)
+end
+
+SoygunArayuz.updateNodePower = sub_1001
+local var_24 = exports.gold_library:getFont("sf-bold", 17)
+
+local function sub_1002(self)
+    local var_2 = (screenX - 450) / 2
+    local lockClient = (screenY - 380) / 2
+    dxDrawRectangle(var_2, lockClient, var, var_1, tocolor(15, 15, 15, 240))
+    dxDrawRectangle(var_7 - 40, var_8 + (self.startRow - 1) * (tripClient + var_5) + tripClient / 2 - 5, 40, 10, tocolor(180, 180, 180, 255))
+    if self.nodeSolved then
+        local var_11 = var_8 + (self.endRow - 1) * (tripClient + var_5) + tripClient / 2
+        local var_13 = var_8 + (self.endRow - 1) * (tripClient + var_5) + tripClient / 2 - 5
+    end
+    dxDrawRectangle(var_7 + var_6, var_8 + (self.endRow - 1) * (tripClient + var_5) + tripClient / 2 - 5, 40, 10, tocolor(100, 100, 100, 255))
+    if self.nodeSolved then
+        local var_11 = "KİLİT"
+        local var_13 = var_8 + (self.endRow - 1) * (tripClient + var_5) + tripClient / 2 - 15
+        local var_15 = var_8 + (self.endRow - 1) * (tripClient + var_5) + tripClient / 2 + 15
+    end
+    local var_11 = var_8 + (self.endRow - 1) * (tripClient + var_5) + tripClient / 2 - 15
+    if not self.nodeSolved then
+        if var_13 <= value_9 then
+            if value_9 <= var_13 + tripClient then
+                if var_14 <= value_10 then
+                    local var_17 = self.nodeGrid[var_11][var_12]
+                end
+                local var_17 = self.nodeGrid[var_11][var_12]
+            end
+            local var_17 = self.nodeGrid[var_11][var_12]
+        end
+        local var_17 = self.nodeGrid[var_11][var_12]
+    end
+    local var_17 = self.nodeGrid[var_11][var_12]
+    local var_18 = tocolor(20, 20, 20, 255)
+    if type(rectangle) == "function" then
+        rectangle(var_13, var_14, tripClient, tripClient, var_18, {
+        0.20000000000000001,
+        0.20000000000000001,
+        0.20000000000000001,
+        0.20000000000000001,
+    })
+    end
+    dxDrawRectangle(var_13, var_14, tripClient, tripClient, var_18)
+    dxDrawLine(var_13, var_14, var_13 + tripClient, var_14, tocolor(255, 255, 255, 10), 1)
+    local var_20 = tocolor(80, 150, 200, 100)
+    dxDrawRectangle(var_15 - 10 / 2, var_16 - 10 / 2, 10, 10, var_20)
+    local var_21 = var_21[var_17.type][var_17.state]
+    if var_2(var_21, 1) then
+        dxDrawRectangle(var_15 - var_22 / 2, var_14, var_22, tripClient / 2, var_20)
+    end
+    if var_2(var_21, 2) then
+        dxDrawRectangle(var_15, var_16 - var_22 / 2, tripClient / 2, var_22, var_20)
+    end
+    if var_2(var_21, 4) then
+        dxDrawRectangle(var_15 - var_22 / 2, var_16, var_22, tripClient / 2, var_20)
+    end
+    if var_2(var_21, 8) then
+        dxDrawRectangle(var_13, var_16 - var_22 / 2, tripClient / 2, var_22, var_20)
+    end
+    if self.nodeSolved then
+        dxDrawRectangle(var_2, lockClient, var, var_1, tocolor(0, 255, 100, 30))
+    end
+    if true then
+        local var_23 = "X"
+    end
+end
+
+SoygunArayuz.renderNodeHackMinigame = sub_1002
+
+local function sub_1003(self, arg2, arg3)
+    local lockClient = (screenX - 450) / 2
+    local tripClient = (screenY - 380) / 2
+    if var_9 < value_1 then
+            if value_2 < var_10 + var_11 then
+                self.keypadAktif = false
+                showCursor(false)
+                removeEventHandler("onClientRender", root, self.keypadRenderFunc)
+                removeEventHandler("onClientClick", root, self.nodeTiklaFunc)
+                triggerServerEvent("soygun:etkilesimIptal", localPlayer)
+            end
+        end
+    end
+
+                playSoundFrontEnd(3)
+                self:updateNodePower()
+            end
+        end
+    end
+end
+SoygunArayuz.nodeTikla = var_26
+
+local function sub_1004(self, arg2, arg3, arg4, arg5)
+    if arg3 ~= nil then
+        self.soygunDurumu = arg3
+    end
+    if arg4 ~= nil then
+        self.kapiObje = arg4
+    end
+    if arg5 ~= nil then
+        self.kapiTuru = arg5
+    end
+    if arg2 then
+        if not self.keypad3DAktif then
+            addEventHandler("onClientRender", root, self.keypad3DRenderFunc)
+            self.keypad3DAktif = true
+        end
+    end
+    if arg2 then
+        return
+    end
+    if not self.keypad3DAktif then
+        return
+    end
+    removeEventHandler("onClientRender", root, self.keypad3DRenderFunc)
+    self.keypad3DAktif = false
+end
+
+SoygunArayuz.keypad3DUIGuncelle = sub_1004
+
+local function sub_1005(self)
+    if self.keypadAktif then
+        return
+    end
+    if not isElement(self.kapiObje) then
+        return
+    end
+    if self.kapiTuru == "giris" then
+    end
+    if self.kapiTuru == "kacis" then
+        if self.soygunDurumu ~= "kacis_bekleniyor" then
+            return
+        end
+    end
+    if self.kapiTuru == "kacis" then
+    end
+    local value_1, value_2, value_3 = getElementPosition(localPlayer)
+    local var = SoygunConfig.GirisKapi
+    if getDistanceBetweenPoints3D(value_1, value_2, value_3, var.textX, var.textY, var.textZ) >= 3.5 then
+        return
+    end
+    if not value_4 then
+        return
+    end
+    if not value_5 then
+        return
+    end
+    var_5(value_4, value_5, "Kapı Kilidini Çöz")
+end
+
+SoygunArayuz.renderKeypad3D = sub_1005
+
+local function sub_1006(self, arg2, arg3, arg4)
+    if arg3 ~= nil then
+        self.soygunDurumu = arg3
+    end
+    if arg4 ~= nil then
+        self.kasiyerPed = arg4
+    end
+    if arg2 then
+        if not self.pedUiAktif then
+            addEventHandler("onClientRender", root, self.pedRenderFunc)
+            self.pedUiAktif = true
+        end
+    end
+    if arg2 then
+        return
+    end
+    if not self.pedUiAktif then
+        return
+    end
+    removeEventHandler("onClientRender", root, self.pedRenderFunc)
+    self.pedUiAktif = false
+end
+
+SoygunArayuz.pedUIGuncelle = sub_1006
+
+local function sub_1007(self)
+    if not isElement(self.kasiyerPed) then
+        return
+    end
+    if self.soygunDurumu ~= "beklemede" then
+        return
+    end
+    local value_1, value_2, value_3 = getElementPosition(localPlayer)
+    local value_4, value_5, value_6 = getElementPosition(self.kasiyerPed)
+    if getDistanceBetweenPoints3D(value_1, value_2, value_3, value_4, value_5, value_6) >= 3.5 then
+        return
+    end
+    local value_7, value_8 = getScreenFromWorldPosition(SoygunConfig.Kasiyer.x, SoygunConfig.Kasiyer.y, SoygunConfig.Kasiyer.textZ)
+    if not value_7 then
+        return
+    end
+    if not value_8 then
+        return
+    end
+    local var = 260
+    local var_9 = 35
+    local var_10 = 5
+    local var_11 = value_8 - (35 * 2 + 5) / 2
+    if type(rectangle) == "function" then
+        rectangle(value_7 - var / 2, var_11, var, var_9, tocolor(50, 200, 100, 175), {
+        0.20000000000000001,
+        0.20000000000000001,
+        0.20000000000000001,
+        0.20000000000000001,
+    })
+        local var_12 = 0.20000000000000001
+    end
+    dxDrawRectangle(value_7 - var / 2, var_11, var, var_9, tocolor(50, 200, 100, 175))
+    dxDrawText("[E] Ellerini kaldır! Bu bir soygun", value_7 - var / 2, var_11, value_7 + var / 2, var_11 + var_9, tocolor(255, 255, 255, 255), 1, tripClient, "center", "center")
+    if type(rectangle) == "function" then
+        rectangle(value_7 - var / 2, var_11 + var_9 + var_10, var, var_9, tocolor(25, 25, 25, 220), {
+        0.20000000000000001,
+        0.20000000000000001,
+        0.20000000000000001,
+        0.20000000000000001,
+    })
+        local var_12 = 0.20000000000000001
+    end
+    dxDrawRectangle(value_7 - var / 2, var_11 + var_9 + var_10, var, var_9, tocolor(25, 25, 25, 220))
+    dxDrawText("[X] Kusura bakmayın iyi çalışmalar", value_7 - var / 2, var_11 + var_9 + var_10, value_7 + var / 2, var_11 + var_9 * 2 + var_10, tocolor(255, 255, 255, 255), 1, tripClient, "center", "center")
+end
+
+SoygunArayuz.renderPedUI = sub_1007
+
+local function sub_1008(self)
+    self.kriptoHataEfekti = 0
+    self.kriptoYuzde = 0
+    self.kriptoAktif = true
+    self.tabletH = 320
+    self.tabletW = 450
+    self.tabletY = (screenY - self.tabletH) / 2
+    self.tabletX = screenX - self.tabletW - 30
+    self.matrixLines = {}
+    table.insert(self.matrixLines, { x = math.random(self.tabletX + 10, self.tabletX + self.tabletW - 10), y = math.random(self.tabletY - self.tabletH, self.tabletY), speed = math.random(2, 5) })
+    self:kriptoYeniDizi()
+    showCursor(true)
+    addEventHandler("onClientRender", root, self.kriptoRenderFunc)
+    addEventHandler("onClientClick", root, self.kriptoTiklaFunc)
+    addEventHandler("onClientKey", root, self.kriptoKeyHook)
+end
+
+SoygunArayuz.kriptoBaslat = sub_1008
+
+SoygunArayuz.kriptoYeniDizi = function(self)
+    self.kriptoSifreDizisi = {}
+    self.kriptoMevcutAdim = 1
+    table.insert(self.kriptoSifreDizisi, SoygunConfig.Kripto.tuslar[math.random(1, #SoygunConfig.Kripto.tuslar)])
+end
+
+local function sub_1009(self, arg2, arg3)
+    for k, v in ipairs(SoygunConfig.Kripto.tuslar) do
+        if v == string.upper(arg2) then
+            local var = string.upper(arg2)
+        end
+        local var = string.upper(arg2)
+    end
+    cancelEvent()
+    if string.upper(arg2) == self.kriptoSifreDizisi[self.kriptoMevcutAdim] then
+        self.kriptoMevcutAdim = self.kriptoMevcutAdim + 1
+        playSoundFrontEnd(1)
+        self.kriptoYuzde = self.kriptoYuzde + SoygunConfig.Kripto.yuzdeArtisi
+        self:kriptoYeniDizi()
+        playSoundFrontEnd(12)
+        self:kriptoBitir(false)
+    end
+    self.kriptoMevcutAdim = 1
+    self.kriptoHataEfekti = 150
+    playSoundFrontEnd(3)
+end
+
+SoygunArayuz.kriptoTusIsle = sub_1009
+
+local function sub_1010(self)
+    local var = self.tabletX
+    local var_1 = self.tabletY
+    local var_2 = self.tabletW
+    dxDrawRectangle(var, var_1, var_2, self.tabletH, tocolor(5, 10, 5, 240))
+    for k, v in ipairs(self.matrixLines) do
+        local var_5 = string.char(math.random(48, 57)) .. "\n" .. string.char(math.random(48, 57))
+        if var_1 < v.y then
+            if v.y < var_1 + lockClient - 20 then
+                dxDrawText(var_5, v.x, v.y, v.x, v.y, tocolor(0, 255, 50, 60), 1, "default-bold")
+            end
+        end
+        v.y = v.y + v.speed
+        if var_1 + lockClient < v.y then
+            v.x = math.random(var + 10, var + var_2 - 10)
+        end
+    end
+    if 0 < self.kriptoHataEfekti then
+        self.kriptoHataEfekti = self.kriptoHataEfekti - 5
+    end
+    if exports[SoygunConfig.ExportGlobal] then
+        if exports[SoygunConfig.ExportGlobal].formatMoney then
+            local var_5 = math.floor(SoygunConfig.Odul * self.kriptoYuzde / 100)
+        end
+        local var_5 = math.floor(SoygunConfig.Odul * self.kriptoYuzde / 100)
+    end
+    local var_5 = math.floor(SoygunConfig.Odul * self.kriptoYuzde / 100)
+    local var_6 = math.floor(SoygunConfig.Odul * self.kriptoYuzde / 100)
+    if exports[SoygunConfig.ExportGlobal] then
+        if exports[SoygunConfig.ExportGlobal].formatMoney then
+            local var_7 = math.floor(var_5 / SoygunConfig.GerekliSoyguncu)
+        end
+        local var_7 = math.floor(var_5 / SoygunConfig.GerekliSoyguncu)
+    end
+    local var_7 = math.floor(var_5 / SoygunConfig.GerekliSoyguncu)
+    local var_8 = tocolor(100, 255, 100, 150)
+    local var_10 = var + (var_2 - #self.kriptoSifreDizisi * 50) / 2
+    for k, v in ipairs(self.kriptoSifreDizisi) do
+        local var_12 = var_10 + (k - 1) * 50
+        if k == self.kriptoMevcutAdim then
+            local var_13 = tocolor(200, 150, 0, 200)
+            local var_14 = tocolor(255, 255, 255, 255)
+        end
+        dxDrawRectangle(var_12, var_11, 40, 40, tocolor(30, 30, 30, 200))
+    end
+    dxDrawRectangle(var_16, var_17, var_14, var_15, tocolor(150, 30, 30, 200))
+end
+
+SoygunArayuz.renderKriptoTerminal = sub_1010
+
+local function sub_1011(self, arg2, arg3)
+    if not self.kriptoAktif then
+        return
+    end
+    if arg3 ~= "down" then
+        return
+    end
+    if arg2 ~= "left" then
+        return
+    end
+    if not value_1 then
+        return
+    end
+    if not value_2 then
+        return
+    end
+    local value_1, value_2 = getCursorPosition()
+    local var = 180
+    local lockClient = 40
+    local tripClient = self.tabletX + (self.tabletW - 180) / 2
+    local var_5 = self.tabletY + self.tabletH - 60
+    if tripClient >= value_1 then
+        return
+    end
+    if value_1 >= tripClient + var then
+        return
+    end
+    if var_5 >= value_2 then
+        return
+    end
+    if value_2 >= var_5 + lockClient then
+        return
+    end
+    self:kriptoBitir(false)
+end
+
+SoygunArayuz.kriptoTikla = sub_1011
+
+local function sub_1012(self, arg2)
+    self.kriptoAktif = false
+    showCursor(false)
+    removeEventHandler("onClientRender", root, self.kriptoRenderFunc)
+    removeEventHandler("onClientClick", root, self.kriptoTiklaFunc)
+    removeEventHandler("onClientKey", root, self.kriptoKeyHook)
+    if arg2 then
+        return
+    end
+    triggerServerEvent("soygun:kriptoTransferBitti", localPlayer, self.kriptoYuzde)
+end
+
+SoygunArayuz.kriptoBitir = sub_1012
+
+SoygunArayuz.kasaMinigameBaslat = function(self)
+    self.kasaSifreler = {}
+    table.insert(self.kasaSifreler, string.format("%04d", math.random(1000, 9999)))
+    self.kasaDogruSifre = self.kasaSifreler[math.random(1, 4)]
+    self.kasaGirilenSifre = ""
+    self.kasaAktif = true
+    showCursor(true)
+    addEventHandler("onClientRender", root, self.kasaRenderFunc)
+    addEventHandler("onClientClick", root, self.kasaTiklaFunc)
+end
+
+local function sub_1013(self)
+    local lockClient = (screenY - 360) / 2
+    dxDrawRectangle(var_2, lockClient, var, var_1 + 10, tocolor(10, 10, 10, 150))
+    local tripClient = "center"
+    for k, v in ipairs(self.kasaSifreler) do
+        local var_10 = var_8 + (k - 1) * (var_5 + var_6)
+        dxDrawRectangle(var_10, var_9, var_5, 25, tocolor(30, 30, 30, 200))
+        local var_11 = tocolor(0, 255, 100, 255)
+        local var_13 = "center"
+        local var_14 = "center"
+    end
+    dxDrawRectangle(var_8, var_10, var_7, 35, tocolor(5, 5, 5, 200))
+    local var_11 = "center"
+    local flag = true
+    if flag then
+        local var_22 = tocolor(30, 30, 30, 200)
+    end
+    local var_22 = tocolor(30, 30, 30, 200)
+    if var_19 == "OK" then
+        local var_23 = tocolor(50, 255, 50, 255)
+    end
+    if type(rectangle) == "function" then
+        rectangle(var_20, var_21, var_15, var_15, var_22, {
+        0.29999999999999999,
+        0.29999999999999999,
+        0.29999999999999999,
+        0.29999999999999999,
+    })
+    end
+    dxDrawRectangle(var_20, var_21, var_15, var_15, var_22)
+    if true then
+        local var_23 = "X"
+    end
+end
+
+SoygunArayuz.renderKasaKeypad = sub_1013
+
+local function sub_1014(self, arg2, arg3)
+    local tripClient = (screenY - 360) / 2
+    if var_5 < value_1 then
+            if value_2 < var_6 + var_7 then
+                self:kasaMinigameKapat()
+                triggerServerEvent("soygun:etkilesimIptal", localPlayer)
+            end
+        end
+    end
+
+    local var_13 = { "C", "0", "OK" }
+    if var_14 < value_1 then
+            if value_2 < var_15 + var_8 then
+                if var_16 == "C" then
+                    self.kasaGirilenSifre = ""
+                end
+                if var_16 == "OK" then
+                    if self.kasaGirilenSifre == self.kasaDogruSifre then
+                        triggerServerEvent("kasaHackBasarili", localPlayer)
+                        self:kasaMinigameKapat()
+                    end
+                    outputChatBox("#808080[Alpha] #C8C8C8Hatalı Şifre! Sistemi yeniden başlat.", 255, 255, 255, true)
+                    self.kasaGirilenSifre = ""
+                end
+                if string.len(self.kasaGirilenSifre) < 4 then
+                    self.kasaGirilenSifre = self.kasaGirilenSifre .. var_16
+                end
+            end
+        end
+    end
+end
+SoygunArayuz.kasaKeypadTikla = var_37
+
+SoygunArayuz.kasaMinigameKapat = function(self)
+    if not self.kasaAktif then
+        return
+    end
+    self.kasaAktif = false
+    showCursor(false)
+    removeEventHandler("onClientRender", root, self.kasaRenderFunc)
+    removeEventHandler("onClientClick", root, self.kasaTiklaFunc)
+end
+
+local function sub_1015(self, arg2, arg3, arg4, arg5, arg6)
+    if arg3 ~= nil then
+        self.soygunDurumu = arg3
+    end
+    if arg4 ~= nil then
+        self.kasaObje = arg4
+    end
+    if arg5 ~= nil then
+        self.kasaKilitHedefZaman = getTickCount() + arg5
+    end
+    if arg6 ~= nil then
+        self.polisGeldiMi = arg6
+    end
+    if arg2 then
+        if not self.uiAktif then
+            addEventHandler("onClientRender", root, self.kasa3DRenderFunc)
+            self.uiAktif = true
+        end
+    end
+    if arg2 then
+        return
+    end
+    if not self.uiAktif then
+        return
+    end
+    removeEventHandler("onClientRender", root, self.kasa3DRenderFunc)
+    self.uiAktif = false
+end
+
+SoygunArayuz.kasaUIGuncelle = sub_1015
+local var_39 = exports.gold_library:getFont("sf-medium", 10)
+
+local function sub_1016(self)
+    if not isElement(self.kasaObje) then
+        return
+    end
+    local value_1, value_2, value_3 = getElementPosition(localPlayer)
+    if getDistanceBetweenPoints3D(value_1, value_2, value_3, SoygunConfig.Kasa.x, SoygunConfig.Kasa.y, SoygunConfig.Kasa.textZ) >= 3.5 then
+        return
+    end
+    local value_4, value_5 = getScreenFromWorldPosition(SoygunConfig.Kasa.x, SoygunConfig.Kasa.y, SoygunConfig.Kasa.textZ - 0.5)
+    if not self.polisGeldiMi then
+        if math.max(0, self.kasaKilitHedefZaman - getTickCount()) > 0 then
+            local var = math.max(0, self.kasaKilitHedefZaman - getTickCount())
+        end
+        local var = math.max(0, self.kasaKilitHedefZaman - getTickCount())
+    end
+    if value_4 and value_5 then
+        if self.soygunDurumu == "kapi_acildi" then
+            if self.polisGeldiMi then
+                var_5(value_4, value_5, "Şifreyi Kırmaya Başla")
+            end
+            dxDrawText("Güvenlik Koruması Aktif...", value_4 + 1, value_5 + 1, value_4 + 1, value_5 + 1, tocolor(0, 0, 0, 200), 1, var_39, "center", "center")
+            dxDrawText("Güvenlik Koruması Aktif...", value_4, value_5, value_4, value_5, tocolor(255, 100, 100, 255), 1, var_39, "center", "center")
+        end
+        if self.soygunDurumu == "kiriliyor" then
+            dxDrawText("Şifre Çözülüyor...", value_4, value_5, value_4, value_5, tocolor(180, 180, 180, 255), 1, var_39, "center", "center")
+        end
+        if self.soygunDurumu == "toplaniyor" then
+            dxDrawText("Kripto Transferini Başlat!", value_4, value_5, value_4, value_5, tocolor(0, 255, 100, 255), 1, var_39, "center", "center")
+        end
+        if self.soygunDurumu == "bitti" then
+            dxDrawText("Bağlantı Kesildi", value_4, value_5, value_4, value_5, tocolor(100, 100, 100, 200), 1, var_39, "center", "center")
+        end
+    end
+    if self.soygunDurumu ~= "kapi_acildi" then
+        return
+    end
+    local var = 300
+    local var_6 = 60
+    local var_7 = (screenX - 300) / 2
+    local var_8 = screenY - 120
+    if type(rectangle) == "function" then
+        rectangle(var_7, var_8, var, var_6, tocolor(15, 15, 15, 210), {
+        0.10000000000000001,
+        0.10000000000000001,
+        0.10000000000000001,
+        0.10000000000000001,
+    })
+        local var_9 = 0.10000000000000001
+    end
+    dxDrawRectangle(var_7, var_8, var, var_6, tocolor(15, 15, 15, 210))
+    if not self.polisGeldiMi then
+        local var_9 = math.floor(math.max(0, self.kasaKilitHedefZaman - getTickCount()) / 60000)
+        local var_10 = math.floor(math.max(0, self.kasaKilitHedefZaman - getTickCount()) % 60000 / 1000)
+        dxDrawText("Kolluk Kuvvetleri Bekleniyor", var_7, var_8 + 5, var_7 + var, var_8 + 25, tocolor(200, 200, 200, 255), 1, var_39, "center", "center")
+        dxDrawText(string.format("%02d:%02d", var_9, var_10), var_7, var_8 + 25, var_7 + var, var_8 + 55, tocolor(255, 50, 50, 255), 1, lockClient, "center", "center")
+    end
+    if self.polisGeldiMi then
+    end
+    dxDrawText("Kasa Soyulabilir sistem in-aktif", var_7, var_8 + 5, var_7 + var, var_8 + 25, tocolor(200, 200, 200, 255), 1, var_39, "center", "center")
+    dxDrawText("[E] Kasayı Soy", var_7, var_8 + 25, var_7 + var, var_8 + 55, tocolor(0, 255, 100, 255), 1, lockClient, "center", "center")
+end
+
+SoygunArayuz.renderKasaSayacVeYazi = sub_1016
+local var_41 = SoygunArayuz:yeni()
+addEvent("soygun:tumArayuzleriKapat", true)
+addEventHandler("soygun:tumArayuzleriKapat", root, function()
+    if var_41.kriptoAktif then
+        var_41:kriptoBitir(true)
+    end
+    if var_41.kasaAktif then
+        var_41:kasaMinigameKapat()
+    end
+    if var_41.keypadAktif then
+        var_41.keypadAktif = false
+        showCursor(false)
+        removeEventHandler("onClientRender", root, var_41.keypadRenderFunc)
+        removeEventHandler("onClientClick", root, var_41.nodeTiklaFunc)
+    end
+    if var_41.iptalPaneliAktif then
+        var_41:iptalKapat()
+    end
+    if not var_41.lobbyAktif then
+        return
+    end
+    var_41:lobbyKapat()
+end)
+addEvent("soygun:durumSync", true)
+addEventHandler("soygun:durumSync", root, function(arg1)
+    if not var_41 then
+        return
+    end
+    var_41.soygunDurumu = arg1
+end)
+addEvent("soygun:ekipListesiGoster", true)
+addEventHandler("soygun:ekipListesiGoster", root, function(arg1, arg2)
+    if not var_41 then
+        return
+    end
+    var_41:ekipListesiGuncelle(arg1, arg2)
+end)
+addEvent("soygun:iptalPaneliGoster", true)
+addEventHandler("soygun:iptalPaneliGoster", root, function()
+    var_41:iptalPaneliGoster()
+end)
+addEvent("soygun:lobbyKapatIstemci", true)
+addEventHandler("soygun:lobbyKapatIstemci", root, function()
+    var_41:lobbyKapat()
+end)
+addEvent("soygun:lobbyArayuz", true)
+addEventHandler("soygun:lobbyArayuz", root, function(arg1, arg2)
+    var_41:lobiAc(arg1, arg2)
+end)
+addEvent("soygun:davetGeldi", true)
+addEventHandler("soygun:davetGeldi", root, function(arg1, arg2)
+    var_41:davetAc(arg1, arg2)
+end)
+addEvent("pedArayuzGuncelle", true)
+addEventHandler("pedArayuzGuncelle", root, function(arg1, arg2, arg3)
+    var_41:pedUIGuncelle(arg1, arg2, arg3)
+end)
+addEvent("keypadArayuzGuncelle", true)
+addEventHandler("keypadArayuzGuncelle", root, function(arg1, arg2, arg3, arg4)
+    var_41:keypad3DUIGuncelle(arg1, arg2, arg3, arg4)
+end)
+addEvent("kasaArayuzGuncelle", true)
+addEventHandler("kasaArayuzGuncelle", root, function(arg1, arg2, arg3, arg4, arg5)
+    var_41:kasaUIGuncelle(arg1, arg2, arg3, arg4, arg5)
+end)
+addEvent("kapiMinigameBaslat", true)
+addEventHandler("kapiMinigameBaslat", root, function()
+    var_41:kapiMinigameBaslat()
+end)
+addEvent("kasaMinigameBaslat", true)
+addEventHandler("kasaMinigameBaslat", root, function()
+    var_41:kasaMinigameBaslat()
+end)
+addEvent("kriptoBaslat", true)
+addEventHandler("kriptoBaslat", root, function()
+    var_41:kriptoBaslat()
+end)
+addEvent("soygun:rehineBelirlendi", true)
+addEventHandler("soygun:rehineBelirlendi", root, function(arg1)
+    var_41.rehineElement = arg1
+    addEventHandler("onClientRender", root, var_41.rehineRenderFunc)
+    addEventHandler("onClientClick", root, var_41.rehineTiklaFunc)
+end)
+addEvent("soygun:iptalRehine", true)
+addEventHandler("soygun:iptalRehine", root, function()
+    if not var_41.rehineElement then
+        return
+    end
+    removeEventHandler("onClientRender", root, var_41.rehineRenderFunc)
+    removeEventHandler("onClientClick", root, var_41.rehineTiklaFunc)
+    var_41.rehineElement = nil
+end)
+addEvent("soygun:rehineVeriSync", true)
+addEventHandler("soygun:rehineVeriSync", root, function(arg1, arg2)
+    var_41.rehineVeri = arg1
+    var_41.rehineOyuncu = arg2
+end)
+
+local function onClientRender()
+    if var_41.rehineOyuncu ~= localPlayer then
+        return
+    end
+    if not var_41.rehineVeri then
+        return
+    end
+    if not var_41.rehineVeri.cuvalli then
+        return
+    end
+    dxDrawRectangle(0, 0, screenX, screenY, tocolor(0, 0, 0, 255))
+    dxDrawText("BAŞINA ÇUVAL GEÇİRİLDİ\nHiçbir şey göremiyorsun...", 0, 0, screenX, screenY, tocolor(255, 50, 50, 255), 1.5, lockClient, "center", "center")
+end
+
+addEventHandler("onClientRender", root, onClientRender)
+local state = nil
+addEvent("soygun:alarmKontrol", true)
+addEventHandler("soygun:alarmKontrol", root, function(arg1, arg2, arg3, arg4)
+    if arg1 then
+        state = playSound3D("alarm.mp3", arg2, arg3, arg4, true)
+        setSoundMaxDistance(state, 100)
+        setSoundVolume(state, 0.5)
+    end
+    if not isElement(state) then
+        return
+    end
+    destroyElement(state)
+    state = nil
+end)
+
+local function onClientResourceStart()
+    engineImportTXD(engineLoadTXD("object/object.txd", true), 1910)
+    engineReplaceModel(engineLoadDFF("object/object.dff", 0), 1910)
+    engineReplaceCOL(engineLoadCOL("object/object.col"), 1910)
+    engineSetModelLODDistance(1910, 301)
+    engineImportTXD(engineLoadTXD("object/object.txd", true), 1911)
+    engineReplaceModel(engineLoadDFF("object/door.dff", 0), 1911)
+    engineReplaceCOL(engineLoadCOL("object/door.col"), 1911)
+    engineSetModelLODDistance(1911, 301)
+end
+
+addEventHandler("onClientResourceStart", resourceRoot, onClientResourceStart)

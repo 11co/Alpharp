@@ -1,0 +1,526 @@
+local function decode_hex_literal(hex)
+    return (hex:gsub("%x%x", function(byte)
+        return string.char(tonumber(byte, 16))
+    end))
+end
+
+-- Decompiled by Nexida.cc Decompiler
+-- https://discord.gg/Nexida
+
+local var = "list"
+local var_1 = 0
+local state = nil
+local var_2 = "all"
+local flag = false
+local lockClient = {}
+local tripClient = {}
+local flag_5 = false
+local state_6 = nil
+local var_7 = 0
+local state_8 = nil
+local var_9 = 175
+local var_10 = 185
+local var_11 = 20
+local var_12 = {}
+var_12.search = {
+    text = "",
+    active = false,
+    y = 85,
+    h = 35,
+}
+var_12.title = {
+    text = "",
+    active = false,
+    y = 140,
+    h = 35,
+}
+var_12.price = {
+    text = "",
+    active = false,
+    y = 190,
+    h = 35,
+}
+var_12.desc = {
+    text = "",
+    active = false,
+    y = 240,
+    h = 80,
+}
+local var_13 = guiCreateEdit(-1000, -1000, 1, 1, "", false)
+guiSetAlpha(var_13, 0)
+local var_14 = "onClientGUIChanged"
+
+local function sub_1001()
+    if not var_12.price.active then
+        return
+    end
+    local var = guiGetText(source)
+    local var_1 = string.gsub(var, "%D", "")
+    if var == var_1 then
+        return
+    end
+    guiSetText(source, var_1)
+end
+
+addEventHandler("onClientGUIChanged", var_13, sub_1001, false)
+
+local function var_17(arg1)
+    local data = (type(arg1) == "table" and arg1 or nil)
+    local tostring = data and data.tostring
+    local k = data and data.k
+    local string = data and data.string
+    local gsub = data and data.gsub
+end
+
+local function var_18()
+    if 0 >= (tonumber(getElementData(localPlayer, "vip")) or 0) then
+    end
+    return true
+end
+
+local function sub_1002()
+    state_6 = "Vip olmadan buradan reklam atamazsın,Alpha Haber'den atmalısın"
+    var_7 = getTickCount()
+    triggerEvent("phone:showIOSNotification", localPlayer, "Sahibinden", "sahibinden", "Hata", state_6)
+end
+
+local var_20 = "vehicle"
+local flag_21 = false
+{}.vehicle = { icon = decode_hex_literal("EF86B9"), fg = tocolor(52, 152, 219, 255) }
+{}.property = { icon = decode_hex_literal("EF8095"), fg = tocolor(46, 204, 113, 255) }
+{}.item = { icon = decode_hex_literal("EF86B2"), fg = tocolor(241, 196, 15, 255) }
+{}.default = { icon = decode_hex_literal("EF8089"), fg = tocolor(200, 200, 200, 255) }
+triggerServerEvent("Sahibinden:RequestListings", resourceRoot)
+addEvent("Sahibinden:ReceiveListings", true)
+
+local function sub_1003(arg1)
+    for k, v in ipairs(arg1) do
+        table.insert(tripClient, v)
+    end
+end
+
+addEventHandler("Sahibinden:ReceiveListings", root, sub_1003)
+addEvent("Sahibinden:ReceiveNewListing", true)
+
+local function sub_1004(self)
+    table.insert(tripClient, self)
+    local var = getPlayerName(localPlayer):gsub("_", " ")
+    local var_1 = (self.owner or ""):gsub("_", " ")
+    if var_1 ~= var then
+    end
+    triggerEvent("phone:showIOSNotification", localPlayer, "Sahibinden", "sahibinden", "Başarılı", "İlanınız yayınlandı!")
+    triggerEvent("phone:showIOSNotification", localPlayer, "Sahibinden", "sahibinden", "Yeni İlan", self.title .. " eklendi!")
+end
+
+addEventHandler("Sahibinden:ReceiveNewListing", root, sub_1004)
+addEvent("Sahibinden:RemoveListing", true)
+
+local function sub_1005(arg1)
+    for k, v in ipairs(tripClient) do
+        if v.id == arg1 then
+            table.remove(tripClient, k)
+        end
+    end
+end
+
+addEventHandler("Sahibinden:RemoveListing", root, sub_1005)
+addEvent("Sahibinden:ListingResult", true)
+
+local function sub_1006(arg1, arg2, arg3)
+    flag_5 = false
+    state_6 = ""
+    var_7 = getTickCount()
+    triggerEvent("phone:showIOSNotification", localPlayer, "Sahibinden", "sahibinden", "Sahibinden", "")
+    if not arg1 then
+        return
+    end
+    var = "list"
+    state_8()
+end
+
+addEventHandler("Sahibinden:ListingResult", root, sub_1006)
+
+local function sub_1007()
+    for k, v in pairs(var_12) do
+        if k ~= "search" then
+            v.text = ""
+            v.active = false
+        end
+    end
+    guiSetText(var_13, "")
+    guiSetPosition(var_13, -1000, -1000, false)
+    guiSetInputEnabled(false)
+    guiSetInputMode("allow_binds")
+    flag_21 = false
+    flag_5 = false
+    state_6 = nil
+end
+
+local function onClientRender()
+    if myPhone then
+        if not var_12.search.active then
+            if not var_12.title.active then
+                local var = (var_12.price.active or var_12.desc.active)
+            end
+        end
+        if var_12.search.active then
+            var_12.search.active = false
+        end
+    end
+    for k, v in pairs(var_12) do
+        if v.active then
+            v.text = guiGetText(var_13)
+        end
+    end
+end
+
+addEventHandler("onClientRender", root, onClientRender)
+
+local function var_34()
+    local var_1 = string.lower(var_12.search.text)
+    for k, v in ipairs(tripClient) do
+        local flag = true
+        local flag_2 = true
+        local flag_3 = true
+        if flag and flag_2 and flag_3 then
+            table.insert(var, v)
+        end
+    end
+end
+
+local function sub_1008(self, arg2, arg3)
+    dxDrawRectangle(0, 0, self.screenW, self.screenH, tocolor(10, 10, 10, 255))
+    if var == "list" then
+        for k, v in ipairs(var_2) do
+            local tripClient = lockClient + (k - 1) * var_10
+            if 0 < tripClient + var_10 then
+                if tripClient < self.screenH then
+                    local flag = true
+                    if flag then
+                        dxDrawRectangle(0, tripClient, self.screenW, var_10, tocolor(255, 255, 255, 4))
+                    end
+                    dxDrawText((var_22[v.category] or var_22.default).icon, 15, tripClient + 10, 35, tripClient + 30, var_22[v.category].fg, 1, self.menuFonts.iconSmall, "left", "center")
+                    local var_5 = tocolor(240, 240, 240, 255)
+                    dxDrawText(v.title .. var_6, 40, tripClient + 10, self.screenW - 15, tripClient + 30, var_5, 1, self.menuFonts.sfBold8, "left", "center", true)
+                    if not v.phone then
+                        local var_7 = tostring(v.owner)
+                        local var_8 = " - "
+                    end
+                    local var_12 = self.screenW - 47
+                    dxDrawSmoothRect(var_9, var_8, var_7, var_7, tocolor(25, 25, 25, 255), 8)
+                    dxDrawSmoothRect(var_10, var_8, var_7, var_7, tocolor(25, 25, 25, 255), 8)
+                    dxDrawSmoothRect(var_11, var_8, var_7, var_7, tocolor(25, 25, 25, 255), 8)
+                    local var_16 = lockClient[v.id]
+                    local flag_17 = true
+                    if flag_17 and var_16 then
+                        local var_18 = tocolor(231, 76, 60, 70)
+                    end
+                    local var_18 = tocolor(100, 100, 100, 255)
+                    dxDrawSmoothRect(var_12, var_8, var_7, var_7, tocolor(25, 25, 25, 255), 8)
+                    dxDrawText(decode_hex_literal("EF8085"), var_12, var_8, var_12 + var_7, var_8 + var_7, var_18, 1, self.menuFonts.icon, "center", "center")
+                    local var_19 = "center"
+                    dxDrawRectangle(15, tripClient + var_10 - 1, self.screenW - 30, 1, tocolor(25, 25, 25, 255))
+                    local var_22 = self.screenW - 30
+                    local var_24 = tocolor(25, 25, 25, 255)
+                end
+            end
+        end
+        if #var_2 == 0 then
+            local tripClient = "center"
+        end
+        dxDrawRectangle(0, 0, self.screenW, 175, tocolor(10, 10, 10, 255))
+        local tripClient = "center"
+        dxDrawRectangle(15, 70, self.screenW - 30, 1, tocolor(30, 30, 30, 255))
+        local flag = true
+        if flag then
+            local var_5 = decode_hex_literal("EF81A7")
+            local var_8 = self.screenW - 15
+        end
+        local var_5 = tocolor(15, 15, 15, 255)
+        dxDrawSmoothRect(15, 85, self.screenW - 30, 35, var_5, 8)
+        local var_6 = var_12.search.text
+        if var_12.search.active then
+            if getTickCount() % 1000 < 500 then
+                local var_7 = var_6 .. "|"
+            end
+        end
+        for k, v in ipairs(var_8) do
+            local flag_11 = true
+            local flag_12 = true
+            if flag_12 and not flag_11 then
+                local var_13 = tocolor(35, 35, 35, 255)
+            end
+            local var_13 = tocolor(150, 150, 150, 255)
+            dxDrawSmoothRect(var_9, 130, var_10, var_10, tocolor(20, 20, 20, 255), 8)
+            dxDrawText(v.icon, var_9, 130, var_9 + var_10, 130 + var_10, var_13, 1, self.menuFonts.icon, "center", "center")
+            local var_16 = "center"
+            local var_17 = "center"
+        end
+        local var_11 = self.screenW - 47
+        local flag_12 = true
+        if flag_12 and not flag then
+            local var_13 = tocolor(35, 35, 35, 255)
+        end
+        local var_13 = tocolor(150, 150, 150, 255)
+        dxDrawSmoothRect(var_11, 130, var_10, var_10, tocolor(20, 20, 20, 255), 8)
+        dxDrawText(decode_hex_literal("EF8085"), var_11, 130, var_11 + var_10, 130 + var_10, var_13, 1, self.menuFonts.icon, "center", "center")
+        local var_14 = decode_hex_literal("EF8085")
+        local var_20 = "center"
+        local var_21 = "center"
+    end
+    dxDrawRectangle(0, 0, self.screenW, 175, tocolor(10, 10, 10, 255))
+    local var_2 = "center"
+    dxDrawRectangle(15, 70, self.screenW - 30, 1, tocolor(30, 30, 30, 255))
+    local flag = true
+    if flag then
+        local lockClient = decode_hex_literal("EF8484")
+    end
+    local tripClient = tocolor(200, 200, 200, 255)
+    local var_6 = {
+        { id = "vehicle", name = "Araç" },
+        { id = "property", name = "Emlak" },
+        { id = "item", name = "Eşya" },
+    }
+    for k, v in ipairs(var_6) do
+        local flag_7 = true
+        if flag_7 then
+        end
+        local var_8 = "center"
+        if flag_7 then
+            dxDrawRectangle(var_5 + 15, 125, 30, 2, tocolor(255, 204, 0, 255))
+        end
+    end
+    for k, v in pairs(var_12) do
+        if k ~= "search" then
+            local var_7 = tocolor(15, 15, 15, 255)
+            dxDrawSmoothRect(15, v.y, self.screenW - 30, v.h, var_7, 6)
+            local var_8 = v.text
+            if v.active then
+                if getTickCount() % 1000 < 500 then
+                    local var_9 = var_8 .. "|"
+                end
+            end
+            if var_8 == "" then
+                if not v.active then
+                    if k == "desc" then
+                        local var_12 = self.screenW - 20
+                        local var_13 = v.y + v.h
+                        local var_14 = tocolor(80, 80, 80, 255)
+                        local var_17 = "left"
+                    end
+                end
+            end
+            if k == "desc" then
+            end
+            if k == "desc" then
+                local var_10 = v.y + 0
+                local var_11 = self.screenW - 25
+                local var_12 = v.y + v.h
+                local var_13 = tocolor(240, 240, 240, 255)
+                local var_16 = "left"
+            end
+            if k ~= "desc" then
+                local var_10 = v.y + 0
+                local var_11 = self.screenW - 25
+                local var_12 = v.y + v.h
+                local var_13 = tocolor(240, 240, 240, 255)
+                local var_16 = "left"
+                local var_17 = "center"
+            end
+            local var_10 = v.y + 0
+            local var_11 = self.screenW - 25
+            local var_12 = v.y + v.h
+            local var_13 = tocolor(240, 240, 240, 255)
+            local var_16 = "left"
+            local var_17 = "center"
+        end
+    end
+    dxDrawRectangle(15, 340, 18, 18, tocolor(20, 20, 20, 255))
+    if flag_5 then
+        local var_9 = self.screenW - 30
+    end
+    dxDrawSmoothRect(15, var_7, self.screenW - 30, 40, tocolor(255, 204, 0, 255), 8)
+end
+
+renderSahibinden = sub_1008
+
+local function sub_1009(self, arg2, arg3, arg4, arg5)
+    if var ~= "list" and 10 <= arg4 and arg4 <= 40 and 35 <= arg5 and arg5 <= 65 then
+        var = "list"
+    end
+    if var == "list" then
+        if self.screenW - 55 <= arg4 then
+            if arg4 <= self.screenW - 5 and 25 <= arg5 and arg5 <= 75 then
+                var = "add"
+            end
+        end
+        if arg5 < 175 then
+            local var_2 = {
+                "all",
+                "vehicle",
+                "property",
+                "item",
+            }
+            for k, v in ipairs(var_2) do
+                if var <= arg4 then
+                        if arg5 <= 130 + var_1 then
+                            var_2 = v
+                        end
+                    end
+                end
+            end
+            local lockClient = self.screenW - 47
+            if 15 <= arg4 then
+                if arg4 <= self.screenW - 15 and 85 <= arg5 and arg5 <= 120 then
+                    for k, v in pairs(var_12) do
+                        v.active = false
+                    end
+                    var_12.search.active = true
+                    guiSetText(var_13, var_12.search.text)
+                    guiBringToFront(var_13)
+                    guiSetInputEnabled(true)
+                    guiSetInputMode("no_binds")
+                end
+            end
+            var_12.search.active = false
+            guiSetInputEnabled(false)
+            guiSetInputMode("allow_binds")
+        end
+        for k, v in ipairs(var) do
+            local var_2 = var_1 + (k - 1) * var_10
+            if 0 <= arg4 then
+                if arg4 <= self.screenW and var_2 <= arg5 then
+                    if arg5 <= var_2 + var_10 then
+                        local var_8 = self.screenW - 47
+                        if var_5 <= arg4 then
+                                if arg5 <= tripClient + lockClient then
+                                    triggerServerEvent("phone:startCall", localPlayer, myPhone.phoneNumber, v.phone)
+                                    self:switchScreen("call")
+                                end
+                            end
+                        end
+                        if var_6 <= arg4 then
+                                if arg5 <= tripClient + lockClient then
+                                    setClipboard(v.phone)
+                                    self:switchScreen("messages")
+                                end
+                            end
+                        end
+                        if var_7 <= arg4 then
+                                if arg5 <= tripClient + lockClient then
+                                    if isElement(state) then
+                                        destroyElement(state)
+                                    end
+                                    state = createBlip(v.posX, v.posY, v.posZ, 41)
+                                end
+                            end
+                        end
+                        lockClient[v.id] = not lockClient[v.id]
+                    end
+                end
+
+            end
+        end
+        for k, v in pairs(var_12) do
+            v.active = false
+        end
+        guiSetInputEnabled(false)
+        guiSetInputMode("allow_binds")
+        guiSetPosition(var_13, -1000, -1000, false)
+    end
+    local var_1 = { "vehicle", "property", "item" }
+    for k, v in ipairs(var_1) do
+        if var <= arg4 then
+                var_20 = v
+            end
+        end
+    end
+    for k, v in pairs(var_12) do
+        if k ~= "search" and 15 <= arg4 then
+            if arg4 <= self.screenW - 15 then
+                if v.y <= arg5 then
+                    if arg5 <= v.y + v.h then
+                        for k, v in pairs(var_12) do
+                            v.active = false
+                        end
+                        v.active = true
+                        guiSetText(var_13, v.text)
+                        guiBringToFront(var_13)
+                        guiSetInputEnabled(true)
+                        guiSetInputMode("no_binds")
+                    end
+                end
+            end
+        end
+    end
+    if not false then
+        for k, v in pairs(var_12) do
+            if v.active then
+                v.text = guiGetText(var_13)
+                v.active = false
+                guiSetInputEnabled(false)
+                guiSetInputMode("allow_binds")
+            end
+        end
+        guiSetPosition(var_13, -1000, -1000, false)
+    end
+    for k, v in pairs(var_12) do
+        if v.active then
+            v.text = guiGetText(var_13)
+        end
+    end
+    state_6 = "Baslik, fiyat ve aciklama alanlarini doldurun."
+    var_7 = getTickCount()
+    triggerEvent("phone:showIOSNotification", localPlayer, "Sahibinden", "sahibinden", "Eksik Bilgi", "Baslik, fiyat ve aciklama alanlarini doldurun.")
+    local var_2 = var_17(var_12.price.text)
+    lockClient.owner = getPlayerName(localPlayer)
+    lockClient.phone = (myPhone.phoneNumber or "Bilinmiyor")
+    lockClient.title = var_12.title.text
+    lockClient.desc = var_12.desc.text
+    lockClient.premium = flag_21
+    lockClient.posX = 0
+    lockClient.posY = 0
+    lockClient.posZ = 0
+    flag_5 = true
+    var_7 = getTickCount()
+    triggerServerEvent("Sahibinden:AddListing", resourceRoot, localPlayer, lockClient)
+end
+clickSahibinden = var_36
+
+local function onClientKey(arg1, arg2)
+    if not myPhone then
+        return
+    end
+    if not myPhone.isOpen then
+        return
+    end
+    if myPhone.currentScreen ~= "sahibinden" then
+        return
+    end
+    if not var_12.search.active then
+        if not var_12.title.active then
+            local var = (var_12.price.active or var_12.desc.active)
+        end
+    end
+    if var_12.search.active then
+        cancelEvent()
+    end
+    if not arg2 then
+        return
+    end
+    if var ~= "list" then
+        return
+    end
+    local var = (myPhone.screenH or 600) - var_9 - var_11
+    local var_1 = math.max(0, #var_34() * var_10 - var)
+    local var_2 = #var_34() * var_10 - var
+    if arg1 == "mouse_wheel_down" then
+        var_1 = math.max(-var_1, var_1 - 55)
+    end
+    if arg1 ~= "mouse_wheel_up" then
+        return
+    end
+    var_1 = math.min(0, var_1 + 55)
+end
+
+addEventHandler("onClientKey", root, onClientKey)

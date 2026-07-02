@@ -1,0 +1,306 @@
+-- Decompiled by Nexida.cc Decompiler
+-- https://discord.gg/Nexida
+
+local screenX, screenY = guiGetScreenSize()
+local var = "sell"
+local var_1 = {}
+var_1.small = "default"
+var_1.normal = "default-bold"
+var_1.large = "default-bold"
+var_1.value = "default-bold"
+var_1.title = "default-bold"
+local var_2 = { state = false, tick = 0, duration = 400 }
+local lockClient = {
+    tick = 0,
+    duration = 250,
+    fadingOut = false,
+    nextMenu = nil,
+}
+local flag = false
+local tripClient = {}
+local var_5 = 0
+local var_6 = {}
+local var_7 = {}
+local var_8 = 0
+local var_9 = {}
+var_9.active = false
+var_9.drug = nil
+var_9.editElement = nil
+local var_10 = 46
+local var_11 = 213
+local var_13 = tocolor(var_10, var_11, 115, 255)
+local var_14 = tocolor(38, 190, 100, 255)
+local state = nil
+local state_15 = nil
+local flag_16 = false
+
+local function onClientResourceStart()
+    var_1.small = (exports.gold_library:getFont("sf-medium", 8) or "default")
+    var_1.normal = (exports.gold_library:getFont("sf-medium", 9) or "default-bold")
+    var_1.large = (exports.gold_library:getFont("sf-medium", 12) or "default-bold")
+    if not exports.gold_library:getFont("sf-bold", 20) then
+        local var = "default-bold"
+    end
+    var_1.title = (exports.gold_library:getFont("sf-bold", 30) or "sf-bold")
+    local var = "sf-bold"
+    for k, v in pairs(Config.Maddeler) do
+        local var_2 = ":al_item/images/" .. v.item_id .. ".png"
+        tripClient.name = k
+        tripClient.itemID = v.item_id
+        tripClient.reqCount = v.gerekli_miktar
+        tripClient.price = v.fiyat
+        tripClient.imgValid = ""
+    end
+end
+
+addEventHandler("onClientResourceStart", resourceRoot, onClientResourceStart)
+
+local function var_19(arg1, arg2, arg3, arg4)
+    if not isCursorShowing() then
+        return false
+    end
+    local value_1, value_2 = getCursorPosition()
+    if arg1 <= value_1 * screenX then
+        if value_1 * screenX <= arg1 + arg3 then
+            if arg2 <= value_2 * screenY then
+            end
+        end
+    end
+    return true
+end
+
+local function var_20(arg1, arg2, arg3, arg4, arg5, arg6)
+    if type(rectangle) == "function" then
+        rectangle(arg1, arg2, arg3, arg4, arg5, {
+        0,
+        0,
+        0,
+        0,
+    })
+    end
+    dxDrawRectangle(arg1, arg2, arg3, arg4, arg5)
+end
+
+local var_21 = "mouse_wheel_up"
+
+local function sub_1001()
+    if not var_2.state then
+        return
+    end
+    if var ~= "catalog" then
+        return
+    end
+    if flag then
+        return
+    end
+    if var_9.active then
+        return
+    end
+    var_5 = math.max(0, var_5 - 1)
+end
+
+addEventHandler("mouse_wheel_up", "down", sub_1001)
+
+local function sub_1002()
+    if not var_2.state then
+        return
+    end
+    if var ~= "catalog" then
+        return
+    end
+    if flag then
+        return
+    end
+    if var_9.active then
+        return
+    end
+    local var = 5
+    local var_1 = 3
+    local var_2 = math.ceil(#var_6 / var)
+    local lockClient = math.max(0, var_2 - var_1)
+    var_5 = math.min(lockClient, var_5 + 1)
+end
+
+addEventHandler("mouse_wheel_down", "down", sub_1002)
+addEvent("cicekci:newUnlockAlert", true)
+
+local function sub_1003(arg1)
+    if isTimer(state_15) then
+        killTimer(state_15)
+    end
+    state = {
+        name = arg1,
+        alpha = 0,
+        yOffset = 50,
+        state = "in",
+        tick = getTickCount(),
+    }
+    local function sub_1004()
+        state.state = "out"
+        state.tick = getTickCount()
+        setTimer(    function()
+        state = nil
+    end, 1000, 1)
+    end
+    local var_1 = 4000
+    local lockClient = setTimer(sub_1004, var_1, 1)
+    state_15 = lockClient
+end
+
+addEventHandler("cicekci:newUnlockAlert", root, sub_1003)
+
+local function onClientGUIChanged(arg1)
+    if not var_9.active then
+        return
+    end
+    if arg1 ~= var_9.editElement then
+        return
+    end
+    local var = guiGetText(arg1)
+    local var_1 = var:gsub("%D", "")
+    if var == var_1 then
+        return
+    end
+    guiSetText(arg1, var_1)
+end
+
+addEventHandler("onClientGUIChanged", root, onClientGUIChanged)
+
+local function sub_1005()
+    -- Nexida: semantic fallback
+    -- reconstructed nested cleanup
+    for _, group in pairs(OutQuad.elements or {}) do
+        if type(group) == "table" then
+            for _, list in pairs(group) do
+                if type(list) == "table" then
+                    for _, element in pairs(list) do
+                        if isElement(element) then
+                            destroyElement(element)
+                        end
+                    end
+                elseif isElement(list) then
+                    destroyElement(list)
+                end
+            end
+        elseif isElement(group) then
+            destroyElement(group)
+        end
+    end
+    OutQuad.elements = {}
+end
+
+renderCicekciPanel = sub_1005
+
+local function onClientClick(btn, state)
+    if var_9.active and btn == "left" and state == "down" then
+            var_9.active = false
+            destroyElement(var_9.editElement)
+        end
+        local var_10 = guiGetText(var_9.editElement)
+        local var_11 = tonumber(var_10)
+        if var_11 and 0 < var_11 then
+            if var_11 == math.floor(var_11) then
+                triggerServerEvent("cicekci:sellDrug", localPlayer, var_9.drug.name, var_11)
+                var_9.active = false
+                destroyElement(var_9.editElement)
+            end
+        end
+    end
+
+    if flag and btn == "left" and state == "down" then
+        flag = false
+    end
+    local var = screenX * 0.34999999999999998
+    local var_1 = screenX * 0.14999999999999999
+    local var_2 = screenX * 0.050000000000000003
+    local tripClient = screenY * 0.20000000000000001
+        var_2.state = false
+        var_2.tick = getTickCount()
+        showCursor(false)
+        if isElement(var_9.editElement) then
+            destroyElement(var_9.editElement)
+        end
+        var_9.active = false
+    end
+    local var_6 = {
+        { id = "sell", name = "SATIŞ" },
+        { id = "catalog", name = "KATALOG" },
+    }
+    for k, v in ipairs(var_6) do
+        local var_7 = dxGetTextWidth(v.name, 1, var_1.normal) + 20
+            lockClient.nextMenu = v.id
+            lockClient.fadingOut = true
+            lockClient.tick = getTickCount()
+        end
+    end
+    if var == "sell" then
+        for k, v in ipairs(var_6) do
+            local var_9 = math.floor(var_8 / 2)
+                local flag = true
+                if flag then
+                    var_9.active = true
+                    var_9.drug = v
+                    if isElement(var_9.editElement) then
+                        destroyElement(var_9.editElement)
+                    end
+                    var_9.editElement = guiCreateEdit(var_20, var_21, onClientResourceStart, var_19, "", false)
+                    guiEditSetMaxLength(var_9.editElement, 5)
+                    guiSetAlpha(var_9.editElement, 0)
+                    guiSetProperty(var_9.editElement, "FrameEnabled", "False")
+                    guiSetProperty(var_9.editElement, "BackgroundEnabled", "False")
+                    guiSetProperty(var_9.editElement, "NormalTextColour", "00000000")
+                    guiBringToFront(var_9.editElement)
+                    guiSetInputMode("no_binds_when_editing")
+                end
+                if exports.infobox then
+                    exports.infobox:addBox("error", "Bu işlem için üzerinizde " .. v.name .. " bulunmuyor.")
+                end
+            end
+        end
+    end
+    if not getElementData(localPlayer, "cicekci_catalog") then
+        local var_8 = "{}"
+    end
+    local var_11 = math.floor((lockClient - (var_9 - 1) * 15) / var_9)
+    for k, v in ipairs(var_6) do
+        local var_13 = math.floor(var_12 / var_9)
+        if 0 <= var_15 and var_15 < var_10 then
+            local flag = true
+                tripClient = { drug = v, count = (fromJSON(getElementData(localPlayer, "cicekci_catalog"))[v.name] or { drug = v }), isUnlocked = flag }
+                flag = true
+            end
+        end
+    end
+end
+addEventHandler("onClientClick", root, onClientClick)
+addEvent("cicekci:openPanel", true)
+
+local function sub_1006()
+    if not tonumber(getElementData(localPlayer, "cicekci_until")) then
+        local var = 0
+    end
+    local var = getRealTime().timestamp
+    if tonumber(getElementData(localPlayer, "cicekci_until")) < var then
+        if not exports.infobox then
+            return
+        end
+        exports.infobox:addBox("error", "Bu panel için erişim yetkiniz yok veya süresi dolmuş.")
+    end
+    if var_2.state then
+        return
+    end
+    var_2.state = true
+    var_2.tick = getTickCount()
+    var_8 = 0
+    showCursor(true)
+    var = "sell"
+    lockClient.fadingOut = false
+    lockClient.tick = getTickCount()
+    if flag_16 then
+        return
+    end
+    addEventHandler("onClientRender", root, renderCicekciPanel)
+    flag_16 = true
+end
+
+addEventHandler("cicekci:openPanel", root, sub_1006)

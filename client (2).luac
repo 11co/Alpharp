@@ -1,0 +1,1105 @@
+local function decode_hex_literal(hex)
+    return (hex:gsub("%x%x", function(byte)
+        return string.char(tonumber(byte, 16))
+    end))
+end
+
+-- Decompiled by Nexida.cc Decompiler
+-- https://discord.gg/Nexida
+
+local screenX, screenY = guiGetScreenSize()
+
+local function sub_1000(arg1, arg2)
+    while arg1 ~= 2 do
+        arg2 = arg2 + arg1
+        for _ = 1, 17 do
+            arg1 = arg1 / arg2
+            arg2 = arg2 + arg1 * 2
+        end
+        arg1 = arg1 / arg2
+        arg2 = arg2 + arg1
+    end
+    return arg2
+end
+
+local var_1 = "jobs"
+{}.small = (exports.gold_library:getFont("newm", 10) or "default")
+{}.small2 = (exports.gold_library:getFont("newm", 11) or "default")
+{}.normal = (exports.gold_library:getFont("newm", 12) or "default-bold")
+{}.large = (exports.gold_library:getFont("newm", 14) or "default-bold")
+{}.sf8 = (exports.gold_library:getFont("sf-medium", 8) or "default")
+{}.sf9 = (exports.gold_library:getFont("sf-medium", 9) or "default")
+{}.sf10 = (exports.gold_library:getFont("sf-medium", 10) or "default-bold")
+{}.sf11 = (exports.gold_library:getFont("sf-medium", 11) or "default-bold")
+{}.sfb8 = (exports.gold_library:getFont("sf-bold", 8) or "default")
+{}.sfb9 = (exports.gold_library:getFont("sf-bold", 9) or "default")
+{}.sfb10 = (exports.gold_library:getFont("sf-bold", 10) or "default-bold")
+{}.sfb101 = (exports.gold_library:getFont("sf-bold", 12) or "default-bold")
+{}.sfb11 = (exports.gold_library:getFont("sf-bold", 19) or "default-bold")
+{}.icon = (exports.gold_library:getFont("FontAwesome", 14) or "default-bold")
+{}.title = (exports.gold_library:getFont("newb", 35) or "default-bold")
+local lockClient = { state = false, tick = 0, duration = 400 }
+local tripClient = {
+    tick = 0,
+    duration = 250,
+    fadingOut = false,
+    nextMenu = nil,
+}
+local state = nil
+local var_5 = 0
+local var_6 = {}
+local var_7 = {}
+local var_8 = {}
+local state_9 = nil
+local var_10 = {
+    level = 1,
+    xp = 0,
+    deliveries = 0,
+    quests = {
+        count = 0,
+        claimed = {},
+    },
+    achievements = {},
+}
+local var_11 = {}
+local var_12 = 55
+local var_13 = 167
+local var_14 = 193
+local var_15 = tocolor(55, 167, 193, 255)
+local var_16 = tocolor(25, 235, 200, 255)
+local var_17 = 0
+local var_18 = 0
+local var_19 = 0
+local var_20 = 0
+local var_21 = 0
+local state_22 = nil
+local state_23 = nil
+local state_24 = nil
+local state_25 = nil
+local flag = false
+local flag_26 = false
+local flag_27 = false
+local flag_28 = false
+local flag_29 = false
+local flag_30 = false
+local var_31 = {}
+local state_32 = nil
+local state_33 = nil
+local state_34 = nil
+local state_35 = nil
+local flag_36 = false
+local var_37 = 0
+local state_38 = nil
+local var_39 = "marker"
+local countChildElements = {}
+local var_41 = {
+    { id = "jobs", name = "İŞLER" },
+    { id = "quests", name = "GÖREVLER" },
+    { id = "achievements", name = "BAŞARIMLAR" },
+    { id = "profile", name = "PROFİL" },
+}
+local var_42 = {
+    { id = "companies_list", name = "ŞİRKETLER" },
+    { id = "company", name = "ŞİRKETİM" },
+    { id = "fleet", name = "FİLO" },
+    { id = "npc", name = "NPC ŞOFÖR" },
+}
+local var_43 = {}
+var_43.jobs = "Açık İş İlanları"
+var_43.company = "Şirket Yönetimi"
+var_43.fleet = "Filo Araçları"
+var_43.npc = "Sanal Şoför Yönetimi"
+var_43.quests = "Günlük Görevler"
+var_43.achievements = "Başarımlar"
+var_43.profile = "Kariyer Profili"
+var_43.companies_list = "Şirketler Listesi"
+local var_44 = {}
+var_44.jobs = "İşleri inceleyin. Uygun seviyedeki dorseyi alarak binlerce kilometre yol kat edin."
+var_44.company = "Şirketinizin kasasını yönetin ve yeni şoförleri işe alarak şirketinizi büyütün."
+var_44.fleet = "Kurumsal filonuza yeni tırlar ekleyerek çalışanlarınızın kullanımına sunun."
+var_44.npc = "Şirket filonuzdaki boş araçlara NPC şoför kiralayarak saatlik pasif gelir elde edin."
+var_44.quests = "Günlük teslimat kotalarını doldurarak ekstra para ve XP ödüllerini toplayın."
+var_44.achievements = "Kariyeriniz boyunca ulaştığınız kilometre taşları ve kalıcı özel ödüller."
+var_44.profile = "Lojistik kariyerinize ait seviye, tecrübe puanı ve genel istatistikleri inceleyin."
+var_44.companies_list = "Lojistik sektöründeki mevcut şirketlere katılın veya mevcut şirketinizden ayrılın."
+
+local function sub_1001()
+    local var = getRealTime()
+    local var_1 = 23 - var.hour
+    local var_2 = 59 - var.minute
+    local lockClient = 59 - var.second
+    return string.format("%02d:%02d:%02d", var_1, var_2, lockClient)
+end
+
+local function sub_1002()
+    if state_32 then
+        var_18 = math.max(0, var_18 - 1)
+    end
+    if lockClient.state then
+        if var_1 == "jobs" then
+            var_17 = math.max(0, var_17 - 1)
+        end
+    end
+    if lockClient.state then
+        if var_1 == "companies_list" then
+            var_19 = math.max(0, var_19 - 1)
+        end
+    end
+    if lockClient.state then
+        if var_1 == "company" then
+            var_20 = math.max(0, var_20 - 1)
+        end
+    end
+    if not lockClient.state then
+        return
+    end
+    if var_1 ~= "fleet" then
+        return
+    end
+    var_21 = math.max(0, var_21 - 1)
+end
+
+addEventHandler("mouse_wheel_up", "down", sub_1002)
+
+local function sub_1003()
+    if state_32 then
+        var_18 = var_18 + 1
+    end
+    if lockClient.state then
+        if var_1 == "jobs" then
+            local var_1 = math.max(0, #Config.Jobs - 4)
+            var_17 = math.min(var_1, var_17 + 1)
+        end
+    end
+    if lockClient.state then
+        if var_1 == "companies_list" then
+            local var_1 = math.max(0, #var_11 - 6)
+            var_19 = math.min(var_1, var_19 + 1)
+        end
+    end
+    if lockClient.state then
+        if var_1 == "company" then
+            local var_1 = math.max(0, #var_6 - 4)
+            var_20 = math.min(var_1, var_20 + 1)
+        end
+    end
+    if not lockClient.state then
+        return
+    end
+    if var_1 ~= "fleet" then
+        return
+    end
+    local var_1 = math.max(0, #var_7 - 8)
+    var_21 = math.min(var_1, var_21 + 1)
+end
+
+addEventHandler("mouse_wheel_down", "down", sub_1003)
+
+local function var_52(arg1)
+    guiEditSetMaxLength(arg1, 8)
+    guiSetAlpha(arg1, 0)
+    guiSetProperty(arg1, "FrameEnabled", "False")
+    guiSetProperty(arg1, "BackgroundEnabled", "False")
+    guiSetProperty(arg1, "NormalTextColour", "00000000")
+    guiSetVisible(arg1, false)
+end
+
+local function onClientResourceStart()
+    guiSetInputMode("no_binds_when_editing")
+    state_22 = guiCreateEdit(-1000, -1000, 10, 10, "", false)
+    var_52(state_22)
+    state_23 = guiCreateEdit(-1000, -1000, 10, 10, "", false)
+    var_52(state_23)
+    state_24 = guiCreateEdit(-1000, -1000, 10, 10, "", false)
+    var_52(state_24)
+    state_25 = guiCreateEdit(-1000, -1000, 10, 10, "", false)
+    var_52(state_25)
+    guiEditSetMaxLength(state_25, 24)
+    flag("onClientGUIFocus", state_22, function() end, false)
+    flag("onClientGUIBlur", state_22, function() end, false)
+    flag_26("onClientGUIFocus", state_23, function() end, false)
+    flag_26("onClientGUIBlur", state_23, function() end, false)
+    flag_27("onClientGUIFocus", state_24, function() end, false)
+    flag_27("onClientGUIBlur", state_24, function() end, false)
+    flag_28("onClientGUIFocus", state_25, function() end, false)
+    flag_28("onClientGUIBlur", state_25, function() end, false)
+    if fileExists("assets/park.png") then
+        state_38 = dxCreateTexture("assets/park.png", "argb", true, "clamp")
+    end
+    outputDebugString("[Lojistik] assets/park.png bulunamadi! Lutfen dosyayi ekleyin.", 2)
+end
+addEventHandler("onClientResourceStart", resourceRoot, onClientResourceStart)
+
+local function var_55(arg1, arg2, arg3, arg4, arg5, arg6)
+    if type(rectangle) == "function" then
+        rectangle(arg1, arg2, arg3, arg4, arg5, {
+        0.20000000000000001,
+        0.20000000000000001,
+        0.20000000000000001,
+        0.20000000000000001,
+    })
+    end
+    dxDrawRectangle(arg1, arg2, arg3, arg4, arg5)
+end
+
+local function var_56(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8)
+    var_55(arg1, arg2, arg3, arg4, tocolor(15, 15, 18, 200 * arg7))
+    if arg5 == "" and not arg6 then
+        dxDrawText("", arg1 + 10, arg2, arg1 + arg3, arg2 + arg4, tocolor(100, 100, 100, 255 * arg7), 1, var_2.sf8, "left", "center")
+    end
+    dxDrawText(arg5, arg1 + 10, arg2, arg1 + arg3, arg2 + arg4, tocolor(255, 255, 255, 255 * arg7), 1, var_2.small, "left", "center")
+    if not arg6 then
+        return
+    end
+    if getTickCount() % 1000 >= 500 then
+        return
+    end
+    local var = dxGetTextWidth(arg5, 1, var_2.small)
+    dxDrawText("|", arg1 + 10 + var, arg2, arg1 + arg3, arg2 + arg4, tocolor(255, 255, 255, 255 * arg7), 1, var_2.sf8, "left", "center")
+end
+
+local function sub_1004(arg1, arg2, arg3, arg4)
+    if not isCursorShowing() then
+        return false
+    end
+    local value_1, value_2 = getCursorPosition()
+    if arg1 <= value_1 * screenX then
+        if value_1 * screenX <= arg1 + arg3 then
+            if arg2 <= value_2 * screenY then
+            end
+        end
+    end
+    return true
+end
+
+isMouseInPosition = sub_1004
+
+local function sub_1005()
+    lockClient.state = false
+    lockClient.tick = getTickCount()
+    showCursor(false)
+    guiSetVisible(state_22, false)
+    guiSetVisible(state_23, false)
+    guiSetVisible(state_24, false)
+    guiSetVisible(state_25, false)
+    flag_29 = false
+    flag_30 = false
+    state_32 = nil
+end
+
+closePanel = sub_1005
+addEvent("trucker:closePanel", true)
+addEventHandler("trucker:closePanel", root, closePanel)
+addEvent("trucker:updateData", true)
+
+local function sub_1006(arg1, arg2, arg3, arg4, arg5, arg6)
+    if not state and arg1 then
+        flag_29 = false
+    end
+    state = arg1
+    var_7 = arg4
+    var_6 = arg3
+    var_5 = arg2
+    if arg5 then
+        var_10 = arg5
+    end
+    if arg6 then
+        var_8 = arg6
+    end
+    table.sort(var_6, function(arg1, arg2)
+    if not arg1.rutbe then
+        local var = 1
+    end
+    if (arg2.rutbe or 1) >= arg1.rutbe then
+    end
+    return true
+end)
+end
+
+addEventHandler("trucker:updateData", root, sub_1006)
+addEvent("trucker:syncStats", true)
+
+local function sub_1007(self)
+    if self.quests then
+        var_10.quests = self.quests
+    end
+    if not self.achievements then
+        return
+    end
+    var_10.achievements = self.achievements
+end
+
+addEventHandler("trucker:syncStats", root, sub_1007)
+addEvent("trucker:receiveCompanyList", true)
+
+local function sub_1008(arg1)
+    var_11 = {}
+end
+
+addEventHandler("trucker:receiveCompanyList", root, sub_1008)
+addEvent("trucker:openPanel", true)
+
+local function sub_1009(arg1, arg2, arg3, arg4, arg5, arg6, arg7)
+    if lockClient.state then
+        return
+    end
+    var_7 = arg4
+    var_6 = arg3
+    var_5 = arg2
+    state = arg1
+    if arg5 then
+        var_10 = arg5
+    end
+    if arg6 then
+        var_8 = arg6
+    end
+    table.sort(var_6, function(arg1, arg2)
+    if not arg1.rutbe then
+        local var = 1
+    end
+    if (arg2.rutbe or 1) >= arg1.rutbe then
+    end
+    return true
+end)
+    var_39 = "marker"
+    if var_39 == "npc" then
+    end
+    countChildElements = var_41
+    if var_39 == "npc" then
+        triggerServerEvent("trucker:requestCompanyList", localPlayer)
+    end
+    lockClient.state = true
+    lockClient.tick = getTickCount()
+    showCursor(true)
+    var_1 = countChildElements[1].id
+    tripClient.fadingOut = false
+    tripClient.tick = getTickCount()
+    flag_29 = false
+    flag_30 = false
+    state_32 = nil
+end
+
+addEventHandler("trucker:openPanel", root, sub_1009)
+addEvent("trucker:davetGeldi", true)
+
+local function sub_1010(arg1, arg2)
+    state_9 = { sirket = arg1, sahip = getPlayerName(arg2):gsub("_", " ") }
+    showCursor(true)
+end
+
+addEventHandler("trucker:davetGeldi", root, sub_1010)
+
+local function sub_1011(arg1)
+    local var = screenX * 0.34999999999999998
+    local var_1 = screenX * 0.14999999999999999
+    local var_2 = var + var_1 / 2 - screenX * 0.050000000000000003
+    if var_2 < 600 then
+        local lockClient = 600
+    end
+    local lockClient = screenX * 0.050000000000000003 + 0
+    local tripClient = screenY * 0.12
+    local var_5 = tripClient + 50
+    local var_6 = tripClient + 85
+    local var_7 = tripClient + 145
+    local var_8 = tripClient + 205
+    return lockClient, var_2, tripClient, var_5, var_6, var_7, var_8, var, var_1
+end
+
+local function var_70(arg1, arg2, arg3, arg4, arg5, arg6)
+    if not isElement(arg1) then
+        return false
+    end
+    local value_1, value_2 = getElementPosition(arg1)
+    local var = value_1 - arg2
+    local lockClient = value_2 - arg3
+    local tripClient = math.rad(-arg4)
+    local var_5 = math.cos(tripClient)
+    local var_6 = math.sin(tripClient)
+    local var_7 = var * var_5 - lockClient * var_6
+    local var_8 = var * var_6 + lockClient * var_5
+    if math.abs(var_7) <= arg5 then
+    end
+    return true
+end
+
+local function onClientRender()
+    local var = getTickCount()
+    local var_1 = 100 + math.abs(math.sin(var / 400)) * 155
+    if state_35 then
+        if isElement(state_35.trailer) then
+            if not getVehicleTowingVehicle(state_35.trailer) then
+                local var_10 = tocolor(255, 200, 50, var_1)
+                local var_11 = math.rad(value_7)
+                local var_12 = math.cos(var_11)
+                local var_13 = math.sin(var_11)
+                if state_38 then
+                end
+            end
+        end
+        local var_2 = getPedOccupiedVehicle(localPlayer)
+        if state_35.dest and var_2 then
+            if getVehicleController(var_2) == localPlayer then
+                local lockClient = getVehicleTowedByVehicle(var_2)
+                if lockClient then
+                    local tripClient = state_35.dest[1]
+                    local var_5 = state_35.dest[2]
+                    if var_70(var_2, tripClient, var_5, state_35.destRot, var_6, var_7) then
+                        if var_70(lockClient, tripClient, var_5, state_35.destRot, var_6, var_7) then
+                            local var_11 = math.sqrt(value_8 ^ 2 + value_9 ^ 2 + value_10 ^ 2) * 180
+                            if var_11 < 2 then
+                                if not flag_36 then
+                                    flag_36 = true
+                                end
+                                triggerServerEvent("trucker:finishJob", localPlayer)
+                                local var_12 = "trucker:finishJob"
+                                state_35 = nil
+                                flag_36 = false
+                            end
+                            flag_36 = false
+                        end
+                    end
+                    flag_36 = false
+                end
+                flag_36 = false
+            end
+        end
+        flag_36 = false
+        for k, v in ipairs(getElementsByType("marker", resourceRoot)) do
+            if getElementData(v, "isLogisticsMarker") then
+                local var_6 = getElementData(v, "logistics:size")[1] / 2
+                local var_7 = tocolor(50, 255, 50, var_1)
+                local var_8 = math.rad(getElementData(v, "logistics:rot"))
+                local var_9 = math.cos(var_8)
+                local var_10 = math.sin(var_8)
+                if state_38 then
+                    local var_16 = getElementData(v, "logistics:size")[2]
+                end
+            end
+        end
+    end
+    if state_9 then
+        local tripClient = (screenX - var_2) / 2
+        local var_5 = (screenY - lockClient) / 2
+        var_55(tripClient, var_5, var_2, lockClient, tocolor(20, 20, 25, 240))
+        dxDrawRectangle(tripClient, var_5, var_2, 5, tocolor(var_12, var_13, var_14, 255))
+        local var_6 = isMouseInPosition(tripClient + 30, var_5 + 90, 120, 35)
+        var_55(tripClient + 30, var_5 + 90, 120, 35, tocolor(40, 150, 40, 255))
+        local var_7 = isMouseInPosition(tripClient + 200, var_5 + 90, 120, 35)
+        var_55(tripClient + 200, var_5 + 90, 120, 35, tocolor(150, 40, 40, 255))
+    end
+    local var_2 = math.min(1, (var - lockClient.tick) / lockClient.duration)
+    local lockClient = interpolateBetween(255, 0, 0, 0, 0, 0, var_2, "InQuad")
+    local tripClient = interpolateBetween(0, 0, 0, -screenX * 0.40000000000000002, 0, 0, var_2, "InQuad")
+    local var_5 = math.min(1, (var - tripClient.tick) / tripClient.duration)
+    local var_6 = interpolateBetween(0, 0, 0, 255, 0, 0, var_5, "Linear")
+    if tripClient.fadingOut and 1 <= var_5 then
+        var_1 = tripClient.nextMenu
+        tripClient.fadingOut = false
+        tripClient.tick = getTickCount()
+        flag_29 = false
+        if var_1 == "companies_list" then
+            triggerServerEvent("trucker:requestCompanyList", localPlayer)
+        end
+    end
+    local var_19 = isMouseInPosition(value_9 + value_10 - 30, var_18 - 15, 30, 30)
+    if var_19 then
+        local var_20 = decode_hex_literal("E29C95")
+    end
+    for k, v in ipairs(countChildElements) do
+        local var_21 = dxGetTextWidth(v.name, 1, var_2.normal) + 14
+        local var_22 = isMouseInPosition(value_9, value_14, var_21, 35)
+        if var_1 == v.id then
+            dxDrawRectangle(value_9, value_14 + 33, var_21, 2, tocolor(var_12, var_13, var_14, 255 * var_7))
+            local var_23 = "center"
+        end
+        if var_22 then
+            dxDrawRectangle(value_9, value_14 + 33, var_21, 2, tocolor(var_12, var_13, var_14, 255 * var_7))
+        end
+        local var_26 = tocolor(150, 150, 150, 255 * var_7)
+        local var_29 = "center"
+        local var_30 = "center"
+    end
+    guiSetVisible(state_22, true)
+    guiSetVisible(state_23, true)
+    guiSetVisible(state_24, true)
+    guiSetVisible(state_25, true)
+    if var_1 == "profile" then
+        local var_21 = var_10.level * 1000
+        var_23.title = "Lojistik Seviyesi"
+        var_23.val = var_10.level .. ". Seviye"
+        var_23.extra = "+" .. var_10.xp .. " XP"
+        var_24.title = "Mevcut Şirket"
+        var_24.val = (state or "Bireysel Kurye")
+        var_24.extra = "Görev Alınıyor"
+        var_25.title = "Başarılı Teslimat"
+        var_25.val = var_10.deliveries .. " Kargo"
+        var_25.extra = "Toplam Teslimat"
+        local var_26 = var_10.deliveries .. " Kargo"
+        local var_28 = math.floor((var_26 - 1) / 2)
+        var_55(var_30, var_31, var_27, 75, tocolor(22, 22, 22, 235 * var_8))
+        dxDrawRectangle(var_30, var_31, 3, 75, tocolor(var_12, var_13, var_14, 255 * var_8))
+        local var_36 = tocolor(var_12, var_13, var_14, 255 * var_8)
+        local var_39 = "right"
+        local countChildElements = "center"
+        var_55(value_9, var_41, value_10, 60, tocolor(22, 22, 22, 235 * var_8))
+        dxDrawText("Seviye İlerlemesi (Sıradaki Seviye: " .. var_10.level + 1 .. ")", value_9 + 15, var_41 + 13, 0, 0, tocolor(200, 200, 200, 255 * var_8), 1, var_2.sf8)
+        local var_43 = math.min(1, var_10.xp / var_21) * var_42
+        var_55(value_9 + 15, var_41 + 35, var_42, 10, tocolor(15, 15, 18, 255 * var_8))
+    end
+    if var_1 == "companies_list" then
+        if #var_11 - var_21 < var_19 then
+            var_19 = math.max(0, #var_11 - var_21)
+        end
+        if var_23 then
+            var_55(value_9, var_24, value_10 - 20, 60, tocolor(22, 22, 22, 235 * var_8))
+            if not var_23.tir_sayisi then
+                local var_25 = "Sahip: "
+                local var_27 = decode_hex_literal("20207C2020C39C79653A20")
+                local var_29 = " kişi |  Tır: "
+            end
+            local var_25 = "Sahip: " .. var_23.sahip .. decode_hex_literal("20207C2020C39C79653A20") .. var_23.uye_sayisi .. " kişi |  Tır: " .. var_23.tir_sayisi .. " adet  |  Dorse: " .. (var_23.dorse_sayisi or " adet  |  Dorse: ") .. " adet"
+            local var_26 = isMouseInPosition(value_9 + value_10 - 120, var_24 + 15, 85, 30)
+            if state == var_23.isim then
+                var_55(value_9 + value_10 - 120, var_24 + 15, 85, 30, tocolor(120, 30, 30, 255 * var_8))
+            end
+            if not state then
+                local var_27 = "center"
+            end
+            var_55(value_9 + value_10 - 120, var_24 + 15, 85, 30, tocolor(40, 40, 45, 255 * var_8))
+            local var_29 = tocolor(100, 100, 100, 255 * var_8)
+            local var_32 = "center"
+            local var_33 = "center"
+        end
+        local var_25 = math.max(30, var_21 / #var_11 * var_24)
+        local var_26 = value_15 + var_19 / math.max(1, #var_11 - var_21) * (var_24 - var_25)
+        var_55(value_9 + value_10 - 10, value_15, 6, var_24, tocolor(22, 22, 22, 235 * var_8))
+        var_55(value_9 + value_10 - 10, var_26, 6, var_25, tocolor(var_12, var_13, var_14, 255 * var_8))
+    end
+    if var_1 == "quests" then
+        for k, v in ipairs(Config.DailyQuests) do
+            local var_23 = math.floor((k - 1) / 2)
+            local var_24 = (k - 1) % 2
+            local var_28 = var_10.quests.claimed[tostring(v.id)]
+            var_55(var_26, var_27, var_25, 75, tocolor(22, 22, 22, 235 * var_29 / 255 * var_8))
+            if var_28 then
+            end
+            local var_31 = math.min(1, var_10.quests.count / v.reqCount) * var_30
+            var_55(var_26 + 15, var_27 + 55, var_30, 6, tocolor(15, 15, 18, 200 * var_8))
+            local flag = true
+            local var_32 = isMouseInPosition(var_26 + var_25 - 80, var_27 + 25, 70, 30)
+            var_55(var_26 + var_25 - 80, var_27 + 25, 70, 30, tocolor(40, 40, 45, 255 * var_8))
+            if flag then
+                local var_33 = "(" .. math.min(var_10.quests.count, v.reqCount) .. "/" .. v.reqCount .. ")"
+            end
+            local var_33 = tocolor(150, 150, 150, 255 * var_8)
+            local var_36 = "center"
+            local var_37 = "center"
+        end
+    end
+    if var_1 == "achievements" then
+        for k, v in ipairs(Config.Achievements) do
+            local var_21 = math.floor((k - 1) / 2)
+            local var_22 = (k - 1) % 2
+            local var_26 = var_10.achievements[tostring(v.id)]
+            var_55(var_24, var_25, var_23, 80, tocolor(22, 22, 22, 235 * var_27 / 255 * var_8))
+            local var_29 = math.min(1, var_10.deliveries / v.req) * var_28
+            var_55(var_24 + 15, var_25 + 58, var_28, 6, tocolor(15, 15, 18, 200 * var_8))
+            var_55(var_24 + 15, var_25 + 58, var_29, 6, tocolor(255, 200, 50, 255 * var_8))
+            local var_30 = isMouseInPosition(var_24 + var_23 - 80, var_25 + 30, 70, 28)
+            var_55(var_24 + var_23 - 80, var_25 + 30, 70, 28, tocolor(40, 40, 45, 255 * var_8))
+            local var_31 = "(" .. math.min(var_10.deliveries, v.req) .. "/" .. v.req .. ")"
+            local var_36 = tocolor(255, 255, 255, 255 * var_8)
+            local var_39 = "center"
+            local countChildElements = "center"
+        end
+    end
+    if var_1 == "jobs" then
+        if #Config.Jobs - var_21 < var_17 then
+            var_17 = math.max(0, #Config.Jobs - var_21)
+        end
+        local var_23 = Config.Jobs[var_22]
+        if var_23 then
+            var_55(value_9, var_24, value_10 - 20, 75, tocolor(22, 22, 22, 235 * var_8))
+            local var_26 = "#FFFFFF"
+            local var_27 = var_23.company .. " | Ağırlık: " .. var_23.weight .. " | Tehlike: " .. var_23.danger .. " | Mesafe: " .. var_23.dist
+            local flag = true
+            local var_28 = "#FF0000Seviye " .. var_23.level .. " Gerekli"
+            local var_31 = isMouseInPosition(value_9 + value_10 - 120, var_24 + 35, 85, 30)
+            local var_32 = tocolor(40, 40, 45, 255 * var_8)
+            if flag then
+                local var_33 = "KİLİTLİ"
+            end
+            local var_33 = "center"
+            if not flag then
+                var_55(value_9, var_24, value_10 - 20, 75, tocolor(22, 22, 22, 235 * var_8))
+                local var_36 = "Seviye " .. var_23.level .. " Gerekli"
+                local var_41 = tocolor(200, 50, 50, 200 * var_8)
+                local var_44 = "center"
+                local var_45 = "center"
+            end
+        end
+        local var_25 = math.max(30, var_21 / #Config.Jobs * var_24)
+        local var_26 = value_15 + var_17 / math.max(1, #Config.Jobs - var_21) * (var_24 - var_25)
+        var_55(value_9 + value_10 - 10, value_15, 6, var_24, tocolor(22, 22, 22, 235 * var_8))
+        var_55(value_9 + value_10 - 10, var_26, 6, var_25, tocolor(var_12, var_13, var_14, 255 * var_8))
+    end
+    if var_1 == "npc" then
+        if not state then
+            var_55(value_9, value_15, value_10, 80, tocolor(22, 22, 22, 235 * var_8))
+            local var_23 = tocolor(150, 150, 150, 255 * var_8)
+            local var_26 = "center"
+            local var_27 = "center"
+        end
+        if tonumber(getElementData(localPlayer, "company:rank")) < 5 then
+            var_55(value_9, value_15, value_10, 80, tocolor(22, 22, 22, 235 * var_8))
+        end
+        dxDrawText("Sanal Şoför (NPC) Yönetimi", value_9, value_15 + 5, 0, 0, tocolor(255, 255, 255, 255 * var_8), 1, var_2.sfb10)
+        dxDrawText("Filonuzdaki boş araçlara sanal şoför atayarak saatlik pasif gelir kazanabilirsiniz.", value_9, value_15 + 25, 0, 0, tocolor(150, 150, 150, 255 * var_8), 1, var_2.sf8)
+        for k, v in ipairs(var_7) do
+            if v.type == "truck" then
+                table.insert(var_22, v)
+            end
+        end
+        if #var_22 == 0 then
+            dxDrawText("Filonuzda Çekici (Tır) bulunmuyor. Önce 'Filo Araçları' sekmesinden tır ekleyin.", value_9, var_23, 0, 0, tocolor(150, 150, 150, 255 * var_8), 1, var_2.sf8)
+        end
+        for k, v in ipairs(var_22) do
+            if k <= 4 then
+                local var_24 = "Bilinmiyor"
+                var_55(value_9, var_23, value_10, 65, tocolor(25, 25, 30, 235 * var_8))
+                local var_25 = var_8[v]
+                if var_25 then
+                    local var_28 = Config.NPCDrivers[var_25.type]
+                    if not var_25.dorseID then
+                        local var_29 = "Durum: Çalışıyor ("
+                        local var_31 = ") - Dorse ID: "
+                    end
+                    local var_29 = isMouseInPosition(value_9 + value_10 - 100, var_26, 85, var_27)
+                    var_55(value_9 + value_10 - 100, var_26, 85, var_27, tocolor(100, 30, 30, 255 * var_8))
+                end
+                local var_28 = Config.NPCDrivers[var_31[v]]
+                local var_29 = isMouseInPosition(value_9 + value_10 - 360, var_26, 25, var_27)
+                var_55(value_9 + value_10 - 360, var_26, 25, var_27, tocolor(40, 40, 45, 255 * var_8))
+                local var_30 = isMouseInPosition(value_9 + value_10 - 165, var_26, 25, var_27)
+                var_55(value_9 + value_10 - 165, var_26, 25, var_27, tocolor(40, 40, 45, 255 * var_8))
+                local var_31 = isMouseInPosition(value_9 + value_10 - 130, var_26, 115, var_27)
+                local var_32 = "İşe Al"
+                local var_37 = tocolor(20, 20, 20, 255 * var_8)
+                local countChildElements = "center"
+                local var_41 = "center"
+            end
+        end
+    end
+    if var_1 == "company" then
+        if not state then
+            if flag_29 then
+                var_55(value_9, value_15, value_10, 120, tocolor(22, 22, 22, 235 * var_8))
+                guiSetPosition(state_25, var_21, var_22, false)
+                guiSetSize(state_25, var_23, var_24, false)
+                var_56(var_21, var_22, var_23, var_24, guiGetText(state_25), flag_28, var_8, "Örn: " .. getPlayerName(localPlayer):gsub("_", "") .. " Lojistik")
+                local var_25 = isMouseInPosition(var_21 + var_23 + 15, var_22, 120, 35)
+                local var_26 = isMouseInPosition(value_9 + 20, value_15 + 85, 100, 20)
+                if var_26 then
+                    local var_27 = "<- Geri Dön"
+                end
+                local var_29 = tocolor(150, 150, 150, 255 * var_8)
+                local var_32 = "left"
+                local var_33 = "center"
+            end
+            var_55(value_9, value_15, value_10, 100, tocolor(22, 22, 22, 235 * var_8))
+            local var_21 = isMouseInPosition(value_9 + value_10 / 2 - 150, value_15 + 55, 300, 30)
+            local var_25 = tocolor(255, 255, 255, 255 * var_8)
+            local var_28 = "center"
+            local var_29 = "center"
+        end
+        var_55(value_9, value_15, value_10, 70, tocolor(22, 22, 22, 235 * var_8))
+        if tonumber(getElementData(localPlayer, "company:rank")) == 5 then
+            local var_22 = isMouseInPosition(value_9 + value_10 - var_21 - 15, value_15 + 12, var_21, 25)
+            var_55(value_9 + value_10 - var_21 - 15, value_15 + 12, var_21, 25, tocolor(120, 30, 30, 255 * var_8))
+        end
+        if 4 <= tonumber(getElementData(localPlayer, "company:rank")) then
+            guiSetPosition(state_22, var_24, var_25, false)
+            guiSetSize(state_22, var_21, var_22, false)
+            local var_26 = isMouseInPosition(var_24 + var_21 + 10, var_25, var_23, var_22)
+            var_55(var_24 + var_21 + 10, var_25, var_23, var_22, tocolor(120, 30, 30, 255 * var_8))
+            local var_27 = isMouseInPosition(var_24 + var_21 + 20 + var_23, var_25, var_23, var_22)
+            var_55(var_24 + var_21 + 20 + var_23, var_25, var_23, var_22, tocolor(30, 120, 30, 255 * var_8))
+            local var_30 = tocolor(255, 255, 255, 255 * var_8)
+            local var_33 = "center"
+            local var_34 = "center"
+        end
+        if 4 <= tonumber(getElementData(localPlayer, "company:rank")) then
+            var_55(value_9, var_21, value_10, 50, tocolor(22, 22, 22, 235 * var_8))
+            guiSetPosition(state_23, var_24, var_25, false)
+            guiSetSize(state_23, var_22, var_23, false)
+            var_56(var_24, var_25, var_22, var_23, guiGetText(state_23), flag_26, var_8, "Oyuncu ID")
+            local var_27 = isMouseInPosition(var_24 + var_22 + 10, var_25, var_26, var_23)
+        end
+        if tonumber(getElementData(localPlayer, "company:rank")) < 5 then
+            local var_23 = isMouseInPosition(value_9 + value_10 - var_22, var_21, var_22, 25)
+            var_55(value_9 + value_10 - var_22, var_21, var_22, 25, tocolor(120, 30, 30, 255 * var_8))
+        end
+        if #var_6 - var_23 < var_20 then
+            var_20 = math.max(0, #var_6 - var_23)
+        end
+        if var_25 then
+            var_55(value_9, var_22, value_10, 45, tocolor(22, 22, 22, 235 * var_8))
+            if not Config.Ranks[var_25.rutbe] then
+                local var_27 = " - "
+                local var_28 = "Şoför"
+            end
+            if not var_25.jobs then
+                local var_26 = "Şirkete Katkı: "
+            end
+            if not var_25.earned then
+                local var_26 = "Şirkete Katkı: "
+                local var_28 = " Görev | "
+            end
+            if tonumber(getElementData(localPlayer, "company:rank")) == 5 then
+                if var_25.rutbe < 5 then
+                    local var_28 = isMouseInPosition(value_9 + value_10 - 15 - var_26, var_22 + 10, var_26, 25)
+                    var_55(value_9 + value_10 - 15 - var_26, var_22 + 10, var_26, 25, tocolor(100, 30, 30, 255 * var_8))
+                    local var_29 = isMouseInPosition(value_9 + value_10 - 15 - var_26 * 2 - var_27, var_22 + 10, var_26, 25)
+                    var_55(value_9 + value_10 - 15 - var_26 * 2 - var_27, var_22 + 10, var_26, 25, tocolor(150, 100, 30, 255 * var_8))
+                    local var_30 = isMouseInPosition(value_9 + value_10 - 15 - var_26 * 3 - var_27 * 2, var_22 + 10, var_26, 25)
+                    var_55(value_9 + value_10 - 15 - var_26 * 3 - var_27 * 2, var_22 + 10, var_26, 25, tocolor(30, 100, 30, 255 * var_8))
+                    local var_34 = tocolor(255, 255, 255, 255 * var_8)
+                    local var_37 = "center"
+                    local var_38 = "center"
+                end
+            end
+        end
+        dxDrawRectangle(var_26, var_22, var_27, var_28, tocolor(45, 45, 45, 180 * var_8))
+        local var_29 = math.max(28, var_23 / #var_6 * var_28)
+        local var_30 = var_22 + var_20 / math.max(1, #var_6 - var_23) * (var_28 - var_29)
+        dxDrawRectangle(var_26, var_30, var_27, var_29, tocolor(var_12, var_13, var_14, 220 * var_8))
+        local var_31 = tocolor(var_12, var_13, var_14, 220 * var_8)
+    end
+    if var_1 == "fleet" then
+        if not state then
+            var_55(value_9, value_15, value_10, 80, tocolor(22, 22, 22, 235 * var_8))
+            local var_23 = tocolor(150, 150, 150, 255 * var_8)
+            local var_26 = "center"
+            local var_27 = "center"
+        end
+        if 4 <= tonumber(getElementData(localPlayer, "company:rank")) then
+            var_55(value_9, value_15, value_10, 50, tocolor(22, 22, 22, 235 * var_8))
+            guiSetPosition(state_24, var_23, var_24, false)
+            guiSetSize(state_24, var_21, var_22, false)
+            var_56(var_23, var_24, var_21, var_22, guiGetText(state_24), flag_27, var_8, "Araç DB ID")
+            local var_26 = isMouseInPosition(var_23 + var_21 + 10, var_24, var_25, var_22)
+        end
+        dxDrawText("Şirket Filosu Araçları", value_9, value_15, 0, 0, tocolor(255, 255, 255, 255 * var_8), 1, var_2.sf9)
+        if #var_7 - var_22 < var_21 then
+            var_21 = math.max(0, #var_7 - var_22)
+        end
+        if #var_7 == 0 then
+            dxDrawText("Filoda henüz araç bulunmuyor.", value_9, var_21, 0, 0, tocolor(150, 150, 150, 255 * var_8), 1, var_2.small)
+        end
+        if var_24 then
+            local var_25 = "Bilinmeyen Araç"
+            local var_26 = "unknown"
+            var_55(value_9, var_21, value_10 - 20, 40, tocolor(25, 25, 30, 180 * var_8))
+            if 4 <= tonumber(getElementData(localPlayer, "company:rank")) then
+                local var_28 = isMouseInPosition(value_9 + value_10 - 90, var_21 + 8, 60, 24)
+                var_55(value_9 + value_10 - 90, var_21 + 8, 60, 24, tocolor(100, 30, 30, 255 * var_8))
+                local var_29 = "ÇIKAR"
+                local var_34 = tocolor(255, 255, 255, 255 * var_8)
+                local var_37 = "center"
+                local var_38 = "center"
+            end
+        end
+        local var_26 = math.max(30, var_22 / #var_7 * var_25)
+        local var_27 = var_21 + var_21 / math.max(1, #var_7 - var_22) * (var_25 - var_26)
+        if var_22 < #var_7 then
+            var_55(value_9 + value_10 - 10, var_21, 6, var_25, tocolor(22, 22, 22, 235 * var_8))
+            var_55(value_9 + value_10 - 10, var_27, 6, var_26, tocolor(var_12, var_13, var_14, 255 * var_8))
+            local var_29 = tocolor(var_12, var_13, var_14, 255 * var_8)
+        end
+    end
+    dxDrawRectangle(0, 0, screenX, screenY, tocolor(0, 0, 0, 180 * var_8))
+    local var_23 = (screenX - var_21) / 2
+    local var_24 = (screenY - var_22) / 2
+    var_55(var_23, var_24, var_21, var_22, tocolor(20, 20, 25, 255 * var_8))
+    dxDrawRectangle(var_23, var_24, var_21, 5, var_15)
+    for k, v in ipairs(var_7) do
+        if v.type == "trailer" then
+            if not v.in_use then
+                table.insert(var_26, v)
+            end
+        end
+    end
+    if #var_26 - var_27 < var_18 then
+        var_18 = math.max(0, #var_26 - var_27)
+    end
+    local var_29 = tocolor(255, 255, 255, 255 * var_8) + var_18
+    if var_30 then
+        local var_31 = isMouseInPosition(var_23 + 20, var_28, var_21 - 40, 45)
+        var_55(var_23 + 20, var_28, var_21 - 40, 45, tocolor(30, 30, 35, 255 * var_8))
+        local var_32 = isMouseInPosition(var_23 + var_21 - 90, var_28 + 10, 60, 25)
+    end
+    local var_31 = isMouseInPosition(var_23 + var_21 / 2 - 60, var_24 + var_22 - 45, 120, 30)
+    var_55(var_23 + var_21 / 2 - 60, var_24 + var_22 - 45, 120, 30, tocolor(100, 30, 30, 255 * var_8))
+end
+
+addEventHandler("onClientRender", root, onClientRender)
+
+local function onClientClick(btn, state)
+    if state_9 and btn == "left" and state == "down" then
+        local var = (screenX - 350) / 2
+        local var_1 = (screenY - 150) / 2
+        if isMouseInPosition(var + 30, var_1 + 90, 120, 35) then
+            triggerServerEvent("trucker:davetCevap", localPlayer, state_9.sirket, true)
+            state_9 = nil
+            showCursor(false)
+        end
+        triggerServerEvent("trucker:davetCevap", localPlayer, state_9.sirket, false)
+        state_9 = nil
+        showCursor(false)
+    end
+    if state_32 then
+        local var_2 = (screenX - var) / 2
+        local lockClient = (screenY - var_1) / 2
+        if isMouseInPosition(var_2 + var / 2 - 60, lockClient + var_1 - 45, 120, 30) then
+            state_32 = nil
+        end
+        for k, v in ipairs(var_7) do
+            if v.type == "trailer" then
+                if not v.in_use then
+                    table.insert(tripClient, v)
+                end
+            end
+        end
+        if var_8 then
+            if isMouseInPosition(var_2 + var - 90, var_5 + 10, 60, 25) then
+                if state_32 == "job" then
+                    triggerServerEvent("trucker:acceptJob", localPlayer, state_33, var_8.id)
+                end
+                if state_32 == "npc" then
+                    triggerServerEvent("trucker:npcYonetimi", localPlayer, "ise_al", state_34, (var_31[state_34] or "ise_al"), var_8.id)
+                    local var_9 = "trucker:npcYonetimi"
+                end
+                state_32 = nil
+            end
+        end
+    end
+    if isMouseInPosition(value_1 + value_2 - 30, var - 15, 30, 30) then
+        closePanel()
+    end
+    for k, v in ipairs(countChildElements) do
+        local var_8 = dxGetTextWidth(v.name, 1, var_2.normal) + 14
+        if isMouseInPosition(value_1, value_6, var_8, 35) then
+            tripClient.nextMenu = v.id
+            tripClient.fadingOut = true
+            tripClient.tick = getTickCount()
+        end
+    end
+    if var_1 == "companies_list" then
+        if var_10 then
+            if isMouseInPosition(value_1 + value_2 - 120, var_11 + 15, 85, 30) then
+                if state == var_10.isim then
+                    triggerServerEvent("trucker:uyeYonetimi", localPlayer, "ayril", getPlayerName(localPlayer):gsub("_", " "))
+                    local var_12 = getPlayerName(localPlayer):gsub("_", " ")
+                    local var_13 = getPlayerName(localPlayer)
+                    local var_14 = "_"
+                    local var_15 = " "
+                triggerServerEvent("trucker:joinCompany", localPlayer, var_10.isim)
+                local var_12 = "trucker:joinCompany"
+            end
+        end
+    end
+    if var_1 == "npc" then
+        for k, v in ipairs(var_7) do
+            if v.type == "truck" then
+                table.insert(var_8, v)
+            end
+        end
+        for k, v in ipairs(var_8) do
+            if k <= 4 then
+                if var_8[v] then
+                    triggerServerEvent("trucker:npcYonetimi", localPlayer, "kov", v)
+                end
+                if isMouseInPosition(value_1 + value_2 - 360, var_10, 25, var_11) then
+                    var_31[v] = #Config.NPCDrivers
+                end
+                if isMouseInPosition(value_1 + value_2 - 165, var_10, 25, var_11) then
+                    var_31[v] = 1
+                end
+                if isMouseInPosition(value_1 + value_2 - 130, var_10, 115, var_11) then
+                    state_32 = "npc"
+                    state_34 = v
+                    var_31[v] = var_31[v]
+                end
+            end
+        end
+    end
+    if var_1 == "jobs" then
+        local var_11 = Config.Jobs[var_10]
+        if var_11 then
+            if isMouseInPosition(value_1 + value_2 - 120, var_12 + 35, 85, 30) then
+                state_32 = "job"
+            end
+        end
+    end
+    if var_1 == "quests" then
+        for k, v in ipairs(Config.DailyQuests) do
+            local var_8 = math.floor((k - 1) / 2)
+            local var_9 = (k - 1) % 2
+            local var_13 = var_10.quests.claimed[tostring(v.id)]
+            if not var_13 then
+                if v.reqCount <= var_10.quests.count then
+                    if isMouseInPosition(var_11 + var_10 - 80, var_12 + 25, 70, 30) then
+                        triggerServerEvent("trucker:claimQuest", localPlayer, v.id)
+                    end
+                end
+            end
+        end
+    end
+    if var_1 == "achievements" then
+        for k, v in ipairs(Config.Achievements) do
+            local var_8 = math.floor((k - 1) / 2)
+            local var_9 = (k - 1) % 2
+            local var_13 = var_10.achievements[tostring(v.id)]
+            if not var_13 then
+                if v.req <= var_10.deliveries then
+                    if isMouseInPosition(var_11 + var_10 - 80, var_12 + 30, 70, 28) then
+                        triggerServerEvent("trucker:claimAchievement", localPlayer, v.id)
+                        local var_14 = "trucker:claimAchievement"
+                    end
+                    local var_14 = isMouseInPosition(var_11 + var_10 - 80, var_12 + 30, 70, 28)
+                end
+            end
+        end
+    end
+    if var_1 == "company" then
+        if not state then
+            if flag_29 then
+                if isMouseInPosition(value_1 + 20, value_7 + 85, 100, 20) then
+                    flag_29 = false
+                end
+                local var_11 = guiGetText(state_25)
+                if 3 <= string.len(var_11) then
+                    triggerServerEvent("trucker:createCompany", localPlayer, var_11)
+                    guiSetText(state_25, "")
+                end
+                triggerEvent("r_infobox:show", localPlayer, "Şirket adı en az 3 karakter olmalıdır!", "error")
+                local var_12 = "r_infobox:show"
+                local var_13 = "Şirket adı en az 3 karakter olmalıdır!"
+                local var_14 = "error"
+            end
+            flag_29 = true
+        end
+        if tonumber(getElementData(localPlayer, "company:rank")) == 5 then
+            if isMouseInPosition(value_1 + value_2 - var_8 - 15, value_7 + 12, var_8, 25) then
+                if flag_30 then
+                    triggerServerEvent("trucker:sirketKapat", localPlayer)
+                    flag_30 = false
+                end
+                flag_30 = true
+        end
+        if 4 <= tonumber(getElementData(localPlayer, "company:rank")) then
+            if isMouseInPosition(var_11 + var_8 + 10, var_12, var_10, var_9) then
+                triggerServerEvent("trucker:kasaIslemi", localPlayer, "cek", guiGetText(state_22))
+                guiSetText(state_22, "")
+            end
+            if isMouseInPosition(var_11 + var_8 + 20 + var_10, var_12, var_10, var_9) then
+                triggerServerEvent("trucker:kasaIslemi", localPlayer, "yatir", guiGetText(state_22))
+                guiSetText(state_22, "")
+            end
+            if isMouseInPosition(var_14 + 120 + 10, var_15, 110, 25) then
+                triggerServerEvent("trucker:davetGonder", localPlayer, guiGetText(state_23))
+                guiSetText(state_23, "")
+                local var_17 = guiGetText(state_23)
+            end
+        end
+        if tonumber(getElementData(localPlayer, "company:rank")) < 5 then
+            if isMouseInPosition(value_1 + value_2 - var_9, var_8, var_9, 25) then
+                triggerServerEvent("trucker:uyeYonetimi", localPlayer, "ayril", getPlayerName(localPlayer):gsub("_", " "))
+                local var_10 = "ayril"
+            end
+        end
+        if #var_6 - var_10 < var_20 then
+            var_20 = math.max(0, #var_6 - var_10)
+        end
+        if var_13 then
+            if tonumber(getElementData(localPlayer, "company:rank")) == 5 then
+                if var_13.rutbe < 5 then
+                    if isMouseInPosition(value_1 + value_2 - 15 - var_14, var_9 + 10, var_14, 25) then
+                        triggerServerEvent("trucker:uyeYonetimi", localPlayer, "kov", var_13.hesap)
+                    end
+                    if isMouseInPosition(value_1 + value_2 - 15 - var_14 * 2 - var_15, var_9 + 10, var_14, 25) then
+                        triggerServerEvent("trucker:uyeYonetimi", localPlayer, "dusur", var_13.hesap)
+                    end
+                    if isMouseInPosition(value_1 + value_2 - 15 - var_14 * 3 - var_15 * 2, var_9 + 10, var_14, 25) then
+                        triggerServerEvent("trucker:uyeYonetimi", localPlayer, "terfi", var_13.hesap)
+                        local var_16 = "trucker:uyeYonetimi"
+                        local var_17 = "terfi"
+                    end
+                end
+            end
+        end
+    end
+    if 4 <= tonumber(getElementData(localPlayer, "company:rank")) then
+        if isMouseInPosition(value_1 + 185 + 120 + 10, value_7 + 12, 110, 25) then
+            triggerServerEvent("trucker:aracYonetimi", localPlayer, "ekle", guiGetText(state_24))
+            guiSetText(state_24, "")
+        end
+    end
+    if var_11 then
+        if 4 <= tonumber(getElementData(localPlayer, "company:rank")) then
+            if isMouseInPosition(value_1 + value_2 - 90, var_8 + 8, 60, 24) then
+                triggerServerEvent("trucker:aracYonetimi", localPlayer, "cikar", var_11)
+            end
+        end
+    end
+end
+addEventHandler("onClientClick", root, onClientClick)
+addEvent("trucker:setRoute", true)
+
+local function sub_1012(arg1, arg2, arg3, arg4)
+    if exports.gps then
+        if type(exports.gps.navigateToCoords) == "function" then
+            exports.gps:navigateToCoords(tonumber(arg1), tonumber(arg2))
+        end
+    end
+    if arg3 then
+        if Config.Jobs[arg3] then
+            local var = Config.Jobs[arg3]
+            local var_1 = {}
+            var_1.dest = var.dest
+            var_1.destRot = var.destRot
+            var_1.destSize = var.destSize
+            var_1.trailer = arg4
+            state_35 = var_1
+        end
+    end
+    flag_36 = false
+    var_37 = 0
+end
+
+addEventHandler("trucker:setRoute", root, sub_1012)
+addEvent("trucker:setPickupTrailer", true)
+
+local function sub_1013(arg1)
+    local var = {}
+    var.trailer = arg1
+    state_35 = var
+    flag_36 = false
+    var_37 = 0
+end
+
+addEventHandler("trucker:setPickupTrailer", root, sub_1013)
+addEvent("trucker:clearRoute", true)
+
+local function sub_1014()
+    if exports.gps then
+        if type(exports.gps.navigateToCoords) == "function" then
+            exports.gps:navigateToCoords()
+        end
+    end
+    state_35 = nil
+    flag_36 = false
+    var_37 = 0
+end
+
+addEventHandler("trucker:clearRoute", root, sub_1014)

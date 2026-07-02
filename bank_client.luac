@@ -1,0 +1,463 @@
+local function decode_hex_literal(hex)
+    return (hex:gsub("%x%x", function(byte)
+        return string.char(tonumber(byte, 16))
+    end))
+end
+
+-- Decompiled by Nexida.cc Decompiler
+-- https://discord.gg/Nexida
+
+local var = {}
+var.screen = "home"
+var.activeField = nil
+var.transferData = { ibanNum = "", amount = "" }
+var.targetScroll = 0
+var.currentScroll = 0
+var.minScroll = 0
+var.svgData = {}
+var.lastM1 = false
+var.activePanel = nil
+var.overlayY = 9999
+var.selectedCard = 1
+var.cardCurrentY = {}
+var.cardsRequestedWhenOpen = false
+ModernBank = var
+local var_1 = guiCreateEdit(-1000, -1000, 10, 10, "", false)
+guiSetAlpha(var_1, 0)
+guiSetProperty(var_1, "AlwaysOnTop", "True")
+local var_2 = guiCreateEdit(-1000, -1000, 10, 10, "", false)
+guiSetAlpha(var_2, 0)
+guiSetProperty(var_2, "AlwaysOnTop", "True")
+addEvent("bank:loadAllMyCards", true)
+local lockClient = "bank:loadAllMyCards"
+
+local function tripClient(arg1)
+    var_2.color = tocolor(226, 234, 252, 255)
+    var_2.textColor = tocolor(20, 30, 60, 255)
+    lockClient.color = tocolor(35, 35, 40, 255)
+    lockClient.textColor = tocolor(240, 240, 240, 255)
+    tripClient.color = tocolor(180, 40, 50, 255)
+    tripClient.textColor = tocolor(255, 255, 255, 255)
+    local var_5 = tocolor(255, 255, 255, 255)
+    for k, v in ipairs(arg1) do
+        local var_8 = var_1[(k - 1) % #var_1 + 1]
+        local var_9 = string.gsub((v.card_number or string.gsub), "%s+", "")
+        local var_10 = string.sub(var_9, -7)
+        if #var_10 < 7 then
+            local text = string.format("%07d", (tonumber(var_10) or "%07d"))
+        end
+        var_12.type = (v.card_name or "Banka Kartı")
+        var_12.no = v.card_number
+        var_12.iban = "TR-" .. var_10
+        var_12.balance = tonumber(v.card_money)
+        var_12.color = var_8.color
+        var_12.textColor = var_8.textColor
+    end
+end
+
+addEventHandler("bank:loadAllMyCards", root, tripClient)
+local var_5 = "onClientResourceStart"
+
+local function onClientResourceStart()
+    if getElementData(localPlayer, "loggedin") ~= 1 then
+        return
+    end
+    triggerServerEvent("bank:requestMyCards", localPlayer)
+end
+
+addEventHandler("onClientResourceStart", resourceRoot, onClientResourceStart)
+
+local function sub_1001(arg1)
+    local var = setmetatable({}, { __index = arg1 })
+    return var
+end
+
+ModernBank.new = sub_1001
+
+local function sub_1002(arg1, arg2)
+    local data = (type(arg1) == "table" and arg1 or (type(arg2) == "table" and arg2 or nil))
+    local tostring = data and data.tostring
+    local string = data and data.string
+    local gsub = data and data.gsub
+end
+
+ModernBank.formatNumber = sub_1002
+
+ModernBank.isHover = function(arg1, arg2, arg3, arg4, arg5, arg6, arg7)
+    return true
+end
+
+ModernBank.getBankCards = function(self)
+    if 0 < #(self.receivedCards or {}) then
+    end
+    return {}
+end
+
+ModernBank.getBankMoney = function(self)
+    if (self:getBankCards()[self.selectedCard] or {}).balance then
+        return self:getBankCards()[self.selectedCard].balance
+    end
+    return 0
+end
+
+local function var_9(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12)
+    local data = (type(arg1) == "table" and arg1 or (type(arg2) == "table" and arg2 or (type(arg3) == "table" and arg3 or (type(arg4) == "table" and arg4 or (type(arg5) == "table" and arg5 or (type(arg6) == "table" and arg6 or (type(arg7) == "table" and arg7 or (type(arg8) == "table" and arg8 or (type(arg9) == "table" and arg9 or (type(arg10) == "table" and arg10 or (type(arg11) == "table" and arg11 or (type(arg12) == "table" and arg12 or nil))))))))))))
+    local dxDrawText = data and data.dxDrawText
+    local top = data and data.top
+end
+
+ModernBank.drawText = var_9
+
+local function var_10(self, arg2, arg3, arg4, arg5, arg6, arg7, arg8)
+    local var = 5
+    local text = string.format("#%.2X%.2X%.2X", bitExtract(arg7, 16, 8), bitExtract(arg7, 8, 8), bitExtract(arg7, 0, 8))
+    local text_1 = string.format("%s_%s_%s_%s", arg2, math.floor(arg5), math.floor(arg6), text)
+    if not self.svgData[text_1] then
+        self.svgData[text_1] = { data = svgCreate(arg5, arg6, string.format("<svg width=\"%s\" height=\"%s\"><rect x=\"0\" y=\"0\" rx=\"%s\" ry=\"%s\" width=\"%s\" height=\"%s\" fill=\"%s\" /></svg>", arg5, arg6, var, var, arg5, arg6, text)), alpha = bitExtract(arg7, 24, 8) }
+    end
+    if arg7 then
+        self.svgData[text_1].alpha = bitExtract(arg7, 24, 8)
+    end
+    if not self.svgData[text_1].data then
+        return
+    end
+    dxDrawImage(arg3, arg4, arg5, arg6, self.svgData[text_1].data, 0, 0, 0, tocolor(255, 255, 255, self.svgData[text_1].alpha))
+end
+
+ModernBank.roundedRectangle = var_10
+
+local function var_11(self, arg2, arg3, arg4)
+    local var = arg2.screenW
+    local var_1 = arg2.screenH
+    if getKeyState("mouse1") then
+        local var_2 = not self.lastM1
+    end
+    self.lastM1 = getKeyState("mouse1")
+    if not ModernBank.cardsRequestedWhenOpen then
+        ModernBank.cardsRequestedWhenOpen = true
+        triggerServerEvent("bank:requestMyCards", localPlayer)
+    end
+    dxDrawRectangle(0, 0, var, var_1, tocolor(8, 8, 8, 255))
+    local var_2 = self:getBankCards()
+    if #var_2 < self.selectedCard then
+        self.selectedCard = 1
+    end
+    local lockClient = var_2[self.selectedCard]
+    if self.screen == "home" then
+        self:roundedRectangle("avatar_bg", 20, tripClient, 40, 40, tocolor(40, 40, 40, 255), 20)
+        local var_5 = getPlayerName(localPlayer):gsub("_", " ")
+        local var_7 = tocolor(150, 150, 150, 255)
+        local var_10 = "left"
+        local var_11 = "top"
+        local onClientRender = "top"
+        if not self.activePanel then
+            table.insert(var_22, onClientRender)
+            table.sort(var_22,         function(arg1, arg2)
+            return true
+        end)
+            for k, v in ipairs(var_22) do
+                if not self.cardCurrentY[v] then
+                    local var_26 = var_18 + (var_15[v] - 1) * var_19
+                end
+            end
+        end
+        table.insert(var_22, onClientRender)
+        table.sort(var_22,     function(arg1, arg2)
+        return true
+    end)
+        for k, v in ipairs(var_22) do
+            local var_24 = var_2[v]
+            local var_25 = var_18 + (var_15[v] - 1) * var_19
+            self.cardCurrentY[v] = self.cardCurrentY[v] + (var_25 - self.cardCurrentY[v]) * 0.14999999999999999
+            local var_26 = self.cardCurrentY[v]
+            dxDrawRectangle(20, var_26 + 5, var_20, var_21, tocolor(0, 0, 0, 50))
+            self:roundedRectangle("wallet_card_" .. v, 20, var_26, var_20, var_21, var_24.color, 16)
+            local var_27 = bitExtract(var_24.textColor, 16, 8)
+            local var_28 = bitExtract(var_24.textColor, 8, 8)
+            local var_29 = bitExtract(var_24.textColor, 0, 8)
+            self:drawText(var_24.type, 35, var_26 + 12, 100, var_26 + 32, var_24.textColor, 1, arg2.menuFonts.sfBold10, "left", "center")
+            self:drawText(decode_hex_literal("E282BA") .. self:formatNumber(var_24.balance), 20, var_26 + 55, 20 + var_20 - 15, var_26 + 32, var_24.textColor, 1, arg2.menuFonts.sfBold10, "right", "center")
+            self:drawText(var_24.no, 35, var_26 + var_21 - 55, var_20, var_26 + var_21 - 35, var_24.textColor, 1, arg2.menuFonts.sfBold10, "left", "center")
+            local var_31 = tocolor(var_27, var_28, var_29, 150)
+            local var_34 = "right"
+            local var_35 = "center"
+            if getKeyState("mouse1") and nil == v then
+                if self.selectedCard ~= v then
+                    self.selectedCard = v
+                end
+            end
+        end
+        if self:isHover(20, var_24, var_25, var_26, arg3, arg4) then
+            local var_27 = not self.activePanel
+        end
+        if self:isHover(20, var_24, var_25, var_26, arg3, arg4) then
+            local var_28 = "btn_rect_send"
+        end
+        self:roundedRectangle("btn_rect_send", 20, var_24, var_25, var_26, tocolor(25, 25, 25, 255), 12)
+        if self:isHover(var - 20 - var_25, var_24, var_25, var_26, arg3, arg4) then
+            local var_27 = not self.activePanel
+        end
+        if self:isHover(var - 20 - var_25, var_24, var_25, var_26, arg3, arg4) then
+            local var_28 = "btn_rect_hist"
+        end
+        self:roundedRectangle("btn_rect_hist", var - 20 - var_25, var_24, var_25, var_26, tocolor(25, 25, 25, 255), 12)
+        local var_30 = tocolor(255, 255, 255, 255)
+        local var_33 = "left"
+        local var_34 = "center"
+        if getKeyState("mouse1") then
+            if not self.activePanel then
+                if self:isHover(20, var_24, var_25, var_26, arg3, arg4) then
+                    self.activePanel = "transfer"
+                    self.activeField = "amount"
+                    self.transferData = { ibanNum = "", amount = "" }
+                    guiSetText(var_1, "")
+                    guiSetText(var_2, "")
+                    guiBringToFront(var_2)
+                end
+                if self:isHover(var - 20 - var_25, var_24, var_25, var_26, arg3, arg4) then
+                    self.activePanel = "history"
+                    self.targetScroll = 0
+                    self.currentScroll = 0
+                end
+            end
+        end
+    end
+    self.overlayY = self.overlayY + (var_1 - self.overlayY) * 0.14999999999999999
+    local onClientResourceStart = math.max(0, math.min(150, (var_1 - self.overlayY) / tripClient * 150))
+    dxDrawRectangle(0, 0, var, var_1, tocolor(0, 0, 0, onClientResourceStart))
+    self:roundedRectangle("bottom_sheet", 0, self.overlayY, var, 600, tocolor(15, 15, 15, 255), 25)
+    local var_8 = tocolor(15, 15, 15, 255)
+    if self.activePanel == "history" then
+        self.minScroll = math.min(0, -(#fromJSON((getElementData(localPlayer, "bank:history") or "[]")) * 70 - tripClient - 85))
+        if self.targetScroll < self.minScroll then
+            self.targetScroll = self.minScroll
+        end
+        if 0 < self.targetScroll then
+            self.targetScroll = 0
+        end
+        self.currentScroll = self.currentScroll + (self.targetScroll - self.currentScroll) * 0.14999999999999999
+        local var_10 = var_9 + self.currentScroll
+        for k, v in ipairs(fromJSON(getElementData(localPlayer, "bank:history"))) do
+            local var_11 = var_10 + (k - 1) * 70
+                self:roundedRectangle("tx_bg_" .. k, 20, var_11, var - 40, 60, tocolor(25, 25, 25, 255), 15)
+                local flag = true
+                self:roundedRectangle("tx_icon_" .. k, 30, var_11 + 15, 30, 30, tocolor(45, 45, 45, 255), 15)
+                if flag then
+                end
+                if flag then
+                    local var_13 = decode_hex_literal("EF81A2")
+                end
+                local onClientRender = "left"
+                local var_15 = "top"
+                if flag then
+                end
+                if flag then
+                    local var_17 = decode_hex_literal("2DE282BA") .. self:formatNumber(v.amount:gsub(decode_hex_literal("5B252B252DE282BA5D"), ""))
+                end
+                local onClientKey = "right"
+                local var_17 = "center"
+            end
+        end
+    end
+
+    if self.activePanel == "transfer" then
+        local var_11 = arg2.y + arg2.animOffsetY + var_9
+        guiSetPosition(var_2, arg2.x, var_11, false)
+        guiSetSize(var_2, var, 40, false)
+        local var_12 = guiGetText(var_2)
+        local var_13 = string.gsub(var_12, "%D", "")
+        if 8 < #var_13 then
+            local onClientRender = string.sub(var_13, 1, 8)
+        end
+        if var_12 ~= var_13 then
+            guiSetText(var_2, var_13)
+        end
+        local var_15 = tocolor(150, 150, 150, 255)
+        if self.transferData.amount == "" then
+            local var_17 = decode_hex_literal("E282BA")
+        end
+        self:drawText(decode_hex_literal("E282BA") .. self:formatNumber(self.transferData.amount) .. onClientRender, 0, var_9, var, var_9 + 40, var_15, 1, arg2.menuFonts.sfBold28, "center", "center")
+        local var_18 = "center"
+        local var_19 = "center"
+        if getKeyState("mouse1") then
+            if self:isHover(0, var_9, var, 40, arg3, arg4) then
+                self.activeField = "amount"
+                guiBringToFront(var_2)
+            end
+        end
+        local var_21 = arg2.x + 20
+        local var_22 = arg2.y + arg2.animOffsetY + var_20
+        guiSetPosition(var_1, var_21, var_22, false)
+        guiSetSize(var_1, var - 40, 50, false)
+        local var_23 = guiGetText(var_1)
+        local var_24 = string.gsub(var_23, "%D", "")
+        if 7 < #var_24 then
+            local var_25 = string.sub(var_24, 1, 7)
+        end
+        if var_23 ~= var_24 then
+            guiSetText(var_1, var_24)
+        end
+        local flag_25 = true
+        if flag_25 then
+            local var_27 = "sheet_iban_box"
+        end
+        self:roundedRectangle("sheet_iban_box", 20, var_20, var - 40, 50, tocolor(25, 25, 25, 255), 12)
+        if getKeyState("mouse1") then
+            if self:isHover(20, var_20, var - 40, 50, arg3, arg4) then
+                self.activeField = "iban"
+                guiBringToFront(var_1)
+            end
+        end
+        local var_32 = { "", "0", "backspace" }
+        if var_33 ~= "" then
+            local var_36 = self:isHover(var_34, var_35, var_28, var_29, arg3, arg4)
+            if var_36 then
+            end
+            local var_37 = tocolor(255, 255, 255, 255)
+            local countChildElements = "center"
+            local var_41 = "center"
+            if getKeyState("mouse1") and var_36 then
+                if not self.activeField then
+                    self.activeField = "amount"
+                    guiBringToFront(var_2)
+                end
+                if var_33 == "backspace" then
+                    if self.activeField == "amount" then
+                        local var_42 = guiGetText(var_2)
+                        guiSetText(var_2, string.sub(var_42, 1, -2))
+                    end
+                    local var_42 = guiGetText(var_1)
+                    guiSetText(var_1, string.sub(var_42, 1, -2))
+                end
+                if self.activeField == "amount" then
+                    guiSetText(var_2, guiGetText(var_2) .. var_33)
+                end
+                if self.activeField == "iban" then
+                    guiSetText(var_1, guiGetText(var_1) .. var_33)
+                end
+                if self.activeField == "amount" then
+                    guiBringToFront(var_2)
+                end
+                if self.activeField == "iban" then
+                    guiBringToFront(var_1)
+                end
+            end
+        end
+        local flag_35 = true
+        local var_36 = self:isHover(20, var_34, var - 40, 50, arg3, arg4)
+        if flag_35 then
+            if var_36 then
+                local var_38 = "btn_send_now"
+            end
+            local var_38 = "btn_send_now"
+        end
+        self:roundedRectangle("btn_send_now", 20, var_34, var - 40, 50, tocolor(35, 35, 35, 255), 25)
+        if flag_35 then
+            local var_38 = "Şimdi Gönder"
+        end
+        local var_37 = tocolor(100, 100, 100, 255)
+        local countChildElements = "center"
+        local var_41 = "center"
+        if getKeyState("mouse1") and var_36 and flag_35 then
+            local var_42 = "TR-" .. self.transferData.ibanNum
+            triggerServerEvent("banka:paraGonder", localPlayer, var_42, self.transferData.amount, lockClient.no)
+            self.activePanel = nil
+            self.activeField = nil
+            self.transferData = { ibanNum = "", amount = "" }
+            guiSetText(var_1, "")
+            guiSetText(var_2, "")
+            guiSetPosition(var_1, -1000, -1000, false)
+            guiSetPosition(var_2, -1000, -1000, false)
+        end
+    end
+    self:roundedRectangle("sheet_header_mask", 0, self.overlayY, var, 75, tocolor(15, 15, 15, 255), 25)
+    dxDrawRectangle(0, self.overlayY + 40, var, 35, tocolor(15, 15, 15, 255))
+    self:roundedRectangle("sheet_pill", var / 2 - 25, self.overlayY + 10, 50, 5, tocolor(60, 60, 60, 255), 2.5)
+    if self.activePanel == "transfer" then
+    end
+    local var_11 = self:isHover(var - 45, self.overlayY + 25, 30, 30, arg3, arg4)
+    if var_11 then
+        local var_13 = "sheet_close_bg"
+    end
+    self:roundedRectangle("sheet_close_bg", var - 45, self.overlayY + 25, 30, 30, tocolor(30, 30, 30, 255), 15)
+    self.activePanel = nil
+    self.activeField = nil
+    guiSetPosition(var_1, -1000, -1000, false)
+    guiSetPosition(var_2, -1000, -1000, false)
+end
+ModernBank.render = var_11
+local var_12 = ModernBank:new()
+
+renderModernBank = function(arg1, arg2, arg3)
+    if not var_12 then
+        return
+    end
+    var_12:render(arg1, arg2, arg3)
+end
+
+local var_13 = "onClientRender"
+
+local function onClientRender()
+    if myPhone then
+        if myPhone.isOpen then
+        end
+    end
+    guiSetPosition(var_1, -1000, -1000, false)
+    guiSetPosition(var_2, -1000, -1000, false)
+    if not var_12 then
+        return
+    end
+    var_12.cardsRequestedWhenOpen = false
+    var_12.activeField = nil
+end
+
+addEventHandler("onClientRender", root, onClientRender)
+local var_15 = "onClientKey"
+
+local function onClientKey(arg1, arg2)
+    if not var_12 then
+        return
+    end
+    if not myPhone then
+        return
+    end
+    if not myPhone.isOpen then
+        return
+    end
+    if myPhone.currentScreen ~= "bank" then
+        return
+    end
+    if not arg2 then
+        return
+    end
+    if var_12.activePanel == "history" then
+        if arg1 == "mouse_wheel_up" then
+            var_12.targetScroll = math.min(0, var_12.targetScroll + 60)
+        end
+        if arg1 == "mouse_wheel_down" then
+            var_12.targetScroll = math.max(var_12.minScroll, var_12.targetScroll - 60)
+        end
+    end
+    if var_12.activePanel ~= "transfer" then
+        return
+    end
+    if arg1 ~= "tab" and arg1 ~= "enter" then
+    end
+    if var_12.activeField == "iban" then
+        var_12.activeField = "amount"
+        guiBringToFront(var_2)
+    end
+    if var_12.activeField ~= "amount" then
+        return
+    end
+    var_12.activeField = "iban"
+    guiBringToFront(var_1)
+    if arg1 ~= "escape" then
+        return
+    end
+    var_12.activeField = nil
+    guiSetPosition(var_1, -1000, -1000, false)
+    guiSetPosition(var_2, -1000, -1000, false)
+end
+
+addEventHandler("onClientKey", root, onClientKey)
